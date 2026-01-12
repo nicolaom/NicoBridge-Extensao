@@ -40,7 +40,7 @@ nicobridge/
 
 ## Storage Structure
 - `lastCapture` - Last captured flow
-- `captureHistory` - Array of last 10 flow captures
+- `captureHistory` - Array of up to 100 unique flows (no duplicates by flowId)
 - `manychatWorkspaceCache` - Cache per workspace with availableFields and tags
 
 ## Key Features
