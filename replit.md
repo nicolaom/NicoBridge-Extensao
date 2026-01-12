@@ -1,0 +1,49 @@
+# NicoBridge - Chrome Extension
+
+## Overview
+NicoBridge is a Chrome extension (Manifest V3) that captures and exports JSON from workflows when users open/edit flows in supported tools like ManyChat.
+
+## Project Structure
+```
+nicobridge/
+├── manifest.json          # Chrome extension manifest v3
+├── background.js          # Service worker (processes captures)
+├── content.js             # Content script (injects into pages)
+├── inject.js              # Intercepts fetch/XHR in page context
+├── popup.html             # Extension popup UI
+├── popup.js               # Popup logic
+├── server.js              # Documentation server (for Replit preview)
+├── adapters/
+│   ├── index.js           # Adapter registry
+│   └── manychat.js        # ManyChat adapter
+├── core/
+│   ├── constants.js       # Global constants
+│   ├── normalize.js       # Capture normalization
+│   ├── router.js          # Adapter routing
+│   └── storage.js         # Chrome storage management
+├── icons/
+│   ├── icon16.png
+│   ├── icon48.png
+│   └── icon128.png
+└── README.md
+```
+
+## Architecture
+- **Core**: Platform-agnostic engine for intercepting requests and storing captures
+- **Adapters**: Modular adapters per platform (ManyChat implemented)
+- **Normalized Format**: All captures saved in standardized format (nicobridge.capture.v1)
+
+## Key Features
+- Intercepts fetch/XHR to capture workflow JSON
+- Stores last capture + history (up to 10) in chrome.storage.local
+- Popup with preview, copy, download, and history
+- All data processed locally - no external servers
+
+## How to Use
+1. Download the `nicobridge/` folder
+2. Load in Chrome via chrome://extensions (Developer mode)
+3. Open ManyChat and edit a flow
+4. Click NicoBridge icon to view/export captured JSON
+
+## Adding New Adapters
+Create new adapter in `adapters/` with: id, name, matches, isFlowPage, isTargetRequest, parseCapture

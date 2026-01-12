@@ -1,0 +1,102 @@
+Vamos criar uma extensão Chrome (Manifest V3) chamada NicoBridge, cujo objetivo é capturar e exportar, localmente, o JSON de fluxos/workflows ao abrir ou editar um fluxo em diferentes ferramentas (ex: ManyChat, e depois outras). A extensão deve ser modular, com “adaptadores” por plataforma, e permitir adicionar novas integrações facilmente.
+
+Objetivo principal
+- Detectar quando o usuário abre um fluxo em uma ferramenta suportada.
+- Capturar o JSON do fluxo diretamente das responses do navegador (interceptando fetch e XMLHttpRequest no contexto da página).
+- Armazenar o último JSON capturado no chrome.storage.local.
+- Exibir no popup uma visão do JSON, botão para copiar, botão para baixar .json, e histórico simples (ex: últimos 10 capturados).
+- Tudo deve ser processado localmente, sem enviar dados para nenhum servidor.
+
+Arquitetura (obrigatória)
+1) Core (plataforma agnóstica)
+- Um “Engine” que injeta um script no contexto da página para interceptar fetch/XHR e reportar eventos.
+- Um “Router” que escolhe o adaptador baseado em hostname e padrões de URL.
+- Um “Storage” unificado (último + histórico).
+- Um “UI Popup” com:
+  - seletor de plataforma detectada
+  - metadados do capture (data/hora, url, plataforma, identificador do flow se existir)
+  - preview do JSON (com limite de tamanho, com botão de expandir)
+  - botões: Copiar JSON, Baixar JSON, Limpar histórico
+
+2) Adaptadores (um arquivo por plataforma)
+- Cada adaptador declara:
+  - id, name
+  - matches (hosts)
+  - isFlowPage(url): retorna true se a página atual é editor/visualizador de flow
+  - isTargetRequest(url, method, headers): retorna true se a request/response deve ser capturada
+  - parseCapture({ url, payload }): retorna um objeto normalizado:
+    {
+      platform: "manychat",
+      flowId: "...",
+      flowName: "...",
+      raw: payload
+    }
+- Criar inicialmente 1 adaptador: ManyChat
+  - Host: app.manychat.com
+  - Capturar quando a URL da request contiver /flow/getFlowData
+  - Extrair flowId do payload em flow.ns e/ou flow.page_id
+  - Extrair flowName do payload em flow.name
+
+3) Formato normalizado (NicoBridge Capture v1)
+- Sempre salvar assim:
+{
+  "version": "nicobridge.capture.v1",
+  "capturedAt": 1768222445000,
+  "source": {
+    "platform": "manychat",
+    "host": "app.manychat.com",
+    "pageUrl": "https://....",
+    "requestUrl": "https://...."
+  },
+  "flow": {
+    "id": "...",
+    "name": "..."
+  },
+  "data": { ...payloadOriginal... }
+}
+
+Requisitos técnicos
+- Manifest V3, service worker no background.
+- Content script em document_start que injeta inject.js (porque fetch/XHR hook precisa rodar no contexto da página).
+- interceptar tanto window.fetch quanto XMLHttpRequest.
+- Ao identificar request alvo, clonar response e tentar parsear JSON com segurança.
+- Comunicação:
+  - inject.js -> window.postMessage
+  - content.js -> chrome.runtime.sendMessage
+  - background.js persiste no storage
+- Sem permissões excessivas:
+  - permissions: storage, tabs
+  - host_permissions: apenas domínios suportados (iniciar com https://app.manychat.com/*)
+- Código legível, sem obfuscação.
+- Tratamento de erro: nunca quebrar a página, falhas silenciosas e logs controlados.
+
+UI do popup
+- Mostrar “Nenhuma captura ainda” com instrução: “Abra um flow no editor para capturar”.
+- Quando capturar:
+  - Mostrar plataforma e flowName, flowId
+  - Mostrar botões Copiar, Baixar, Atualizar
+  - Mostrar histórico (lista clicável) com até 10 itens
+  - Ao clicar em um item do histórico, renderiza o JSON correspondente
+- Botão “Baixar” deve salvar um arquivo com nome:
+  nicobridge_<platform>_<flowId>_<yyyymmdd_hhmmss>.json
+
+Entregáveis
+- Estrutura de arquivos:
+  manifest.json
+  background.js
+  content.js
+  inject.js
+  popup.html
+  popup.js
+  adapters/manychat.js
+  adapters/index.js
+  core/engine.js (se preferir modularizar)
+- Fornecer instruções de teste:
+  - Carregar sem compactação no chrome://extensions
+  - Abrir ManyChat e editar um flow
+  - Abrir popup e verificar JSON
+- Incluir um README.md curto com:
+  - como instalar localmente
+  - como adicionar novos adaptadores
+
+Agora implemente o projeto completo com o código final em JavaScript, pronto para rodar, seguindo exatamente os requisitos acima.
