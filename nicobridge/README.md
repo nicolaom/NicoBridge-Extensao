@@ -40,21 +40,32 @@ nicobridge/
 2. Faca login no seu workspace
 3. Abra qualquer flow no editor
 4. Clique no icone da extensao NicoBridge
-5. O JSON do flow deve aparecer no popup
+5. O JSON do flow deve aparecer no popup!
+
+## Endpoints Capturados (ManyChat)
+
+A extensao captura automaticamente os seguintes endpoints:
+
+| Tipo | Endpoint | Descricao |
+|------|----------|-----------|
+| Flow | `/flow/getFlowData` | JSON completo do fluxo |
+| Available Fields | `/subscribers/availableFields` | Campos disponiveis para subscribers |
+| Tags | `/tags/list` | Lista de tags do workspace |
 
 ## Formato de Captura
 
-Todas as capturas sao salvas no formato normalizado:
-
+### Flow (nicobridge.capture.v1)
 ```json
 {
   "version": "nicobridge.capture.v1",
   "capturedAt": 1768222445000,
   "source": {
     "platform": "manychat",
+    "kind": "manychat.flow",
     "host": "app.manychat.com",
     "pageUrl": "https://...",
-    "requestUrl": "https://..."
+    "requestUrl": "https://...",
+    "workspaceId": "fb797887"
   },
   "flow": {
     "id": "content20260112...",
@@ -63,6 +74,34 @@ Todas as capturas sao salvas no formato normalizado:
   "data": { ... }
 }
 ```
+
+### Workspace Cache (availableFields / tags)
+Os dados de Available Fields e Tags sao armazenados em cache separado por workspace:
+```json
+{
+  "manychatWorkspaceCache": {
+    "fb797887": {
+      "availableFields": {
+        "capturedAt": 1768222445000,
+        "data": { ... }
+      },
+      "tags": {
+        "capturedAt": 1768222445000,
+        "data": { ... }
+      }
+    }
+  }
+}
+```
+
+## Funcionalidades
+
+- Captura automatica de Flow JSON ao abrir flows
+- Captura automatica de Available Fields e Tags ao navegar
+- Cache por workspace para dados auxiliares
+- Historico das ultimas 10 capturas de flows
+- Copiar/Baixar JSON de flows, fields e tags
+- Arquitetura modular para multiplas plataformas
 
 ## Como Adicionar Novo Adaptador
 
@@ -75,20 +114,29 @@ const NovoServicoAdapter = {
   matches: ['app.novoservico.com'],
 
   isFlowPage(pageUrl) {
-    // Retorna true se a URL e uma pagina de flow
     return pageUrl.includes('/flow/');
   },
 
   isTargetRequest(requestUrl, method, headers) {
-    // Retorna true se a request deve ser capturada
     return requestUrl.includes('/api/getFlow');
   },
 
+  classifyRequest(requestUrl) {
+    if (requestUrl.includes('/api/getFlow')) return 'flow';
+    return null;
+  },
+
+  extractWorkspaceId(pageUrl) {
+    // Extrair workspace ID do path
+    return null;
+  },
+
   parseCapture({ pageUrl, requestUrl, payload }) {
-    // Extrai e retorna dados normalizados
     return {
       platform: this.id,
+      kind: 'novoservico.flow',
       host: 'app.novoservico.com',
+      workspaceId: this.extractWorkspaceId(pageUrl),
       flowId: payload.id,
       flowName: payload.name,
       raw: payload
@@ -120,44 +168,18 @@ export default adapters;
   "host_permissions": [
     "https://app.manychat.com/*",
     "https://app.novoservico.com/*"
-  ],
-  "content_scripts": [
-    {
-      "matches": [
-        "https://app.manychat.com/*",
-        "https://app.novoservico.com/*"
-      ],
-      ...
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["inject.js"],
-      "matches": [
-        "https://app.manychat.com/*",
-        "https://app.novoservico.com/*"
-      ]
-    }
   ]
 }
 ```
 
 4. Recarregue a extensao no Chrome
 
-## Funcionalidades
-
-- Captura automatica de JSON ao abrir flows
-- Historico das ultimas 10 capturas
-- Copiar JSON para clipboard
-- Baixar JSON como arquivo
-- Preview do JSON no popup
-- Suporte a multiplas plataformas (modular)
-
 ## Seguranca
 
 - Todos os dados sao processados localmente
 - Nenhuma informacao e enviada para servidores externos
 - A extensao apenas observa respostas que o navegador ja recebe
+- Nao le cookies nem replica requests
 - Permissoes minimas necessarias
 
 ## Licenca

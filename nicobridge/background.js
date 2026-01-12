@@ -20,11 +20,29 @@ async function handleCapture(message, sender) {
   try {
     const { pageUrl, requestUrl, payload } = message;
     
-    const url = new URL(pageUrl);
-    const adapter = findAdapterByHost(url.hostname);
+    if (!pageUrl || !requestUrl) {
+      console.warn('[NicoBridge] Missing pageUrl or requestUrl');
+      return;
+    }
+
+    let hostname;
+    try {
+      const url = new URL(pageUrl);
+      hostname = url.hostname;
+    } catch {
+      try {
+        const url = new URL(requestUrl);
+        hostname = url.hostname;
+      } catch {
+        console.warn('[NicoBridge] Could not parse URLs');
+        return;
+      }
+    }
+
+    const adapter = findAdapterByHost(hostname);
     
     if (!adapter) {
-      console.warn('[NicoBridge] No adapter found for:', url.hostname);
+      console.warn('[NicoBridge] No adapter found for:', hostname);
       return;
     }
 
@@ -40,14 +58,22 @@ async function handleCapture(message, sender) {
     }
 
     if (parsed.kind === 'manychat.availableFields') {
-      await saveWorkspaceData(parsed.workspaceId, 'availableFields', parsed.raw);
-      console.log('[NicoBridge] AvailableFields captured for workspace:', parsed.workspaceId);
+      if (parsed.workspaceId) {
+        await saveWorkspaceData(parsed.workspaceId, 'availableFields', parsed.raw);
+        console.log('[NicoBridge] AvailableFields captured for workspace:', parsed.workspaceId);
+      } else {
+        console.warn('[NicoBridge] No workspaceId for availableFields, skipping');
+      }
       return;
     }
 
     if (parsed.kind === 'manychat.tags') {
-      await saveWorkspaceData(parsed.workspaceId, 'tags', parsed.raw);
-      console.log('[NicoBridge] Tags captured for workspace:', parsed.workspaceId);
+      if (parsed.workspaceId) {
+        await saveWorkspaceData(parsed.workspaceId, 'tags', parsed.raw);
+        console.log('[NicoBridge] Tags captured for workspace:', parsed.workspaceId);
+      } else {
+        console.warn('[NicoBridge] No workspaceId for tags, skipping');
+      }
       return;
     }
 

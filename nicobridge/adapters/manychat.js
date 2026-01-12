@@ -37,22 +37,32 @@ const ManyChatAdapter = {
     return null;
   },
 
-  extractWorkspaceId(pageUrl) {
+  extractWorkspaceId(pageUrl, requestUrl) {
     try {
-      const url = new URL(pageUrl);
-      const pathParts = url.pathname.split('/').filter(Boolean);
-      if (pathParts.length > 0) {
+      const pageUrlObj = new URL(pageUrl);
+      const pathParts = pageUrlObj.pathname.split('/').filter(Boolean);
+      if (pathParts.length > 0 && pathParts[0].length > 0) {
         return pathParts[0];
       }
     } catch {
     }
+
+    try {
+      const requestUrlObj = new URL(requestUrl);
+      const pathParts = requestUrlObj.pathname.split('/').filter(Boolean);
+      if (pathParts.length > 0 && pathParts[0].length > 0) {
+        return pathParts[0];
+      }
+    } catch {
+    }
+
     return null;
   },
 
   parseCapture({ pageUrl, requestUrl, payload }) {
     try {
       const requestType = this.classifyRequest(requestUrl);
-      const workspaceId = this.extractWorkspaceId(pageUrl);
+      const workspaceId = this.extractWorkspaceId(pageUrl, requestUrl);
 
       if (requestType === 'flow') {
         return this.parseFlowCapture({ pageUrl, requestUrl, payload, workspaceId });
