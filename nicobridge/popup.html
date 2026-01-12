@@ -17,12 +17,12 @@
       min-height: 300px;
       max-height: 600px;
       overflow: hidden;
-      background: #f5f5f5;
-      color: #333;
+      background: #f1effa;
+      color: #0e1a36;
     }
 
     .header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #26348c 0%, #3a81f5 100%);
       color: white;
       padding: 16px;
       display: flex;
@@ -38,12 +38,14 @@
     .header .logo {
       width: 32px;
       height: 32px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .header .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .content {
@@ -55,7 +57,7 @@
     .empty-state {
       text-align: center;
       padding: 40px 20px;
-      color: #666;
+      color: #26348c;
     }
 
     .empty-state .icon {
@@ -67,7 +69,7 @@
     .empty-state h2 {
       font-size: 16px;
       margin-bottom: 8px;
-      color: #333;
+      color: #0e1a36;
     }
 
     .empty-state p {
@@ -80,7 +82,7 @@
       border-radius: 8px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
     .capture-info .meta {
@@ -91,7 +93,7 @@
     }
 
     .capture-info .badge {
-      background: #667eea;
+      background: #3a81f5;
       color: white;
       padding: 4px 10px;
       border-radius: 12px;
@@ -103,17 +105,19 @@
       font-size: 16px;
       font-weight: 600;
       margin-bottom: 4px;
+      color: #0e1a36;
     }
 
     .capture-info .flow-id {
       font-size: 12px;
-      color: #666;
+      color: #26348c;
       word-break: break-all;
     }
 
     .capture-info .timestamp {
       font-size: 11px;
-      color: #999;
+      color: #26348c;
+      opacity: 0.7;
       margin-top: 8px;
     }
 
@@ -138,30 +142,30 @@
     }
 
     .btn-primary {
-      background: #667eea;
+      background: #3a81f5;
       color: white;
     }
 
     .btn-primary:hover {
-      background: #5a6fd6;
+      background: #26348c;
     }
 
     .btn-secondary {
-      background: #e0e0e0;
-      color: #333;
+      background: #e8e6f0;
+      color: #0e1a36;
     }
 
     .btn-secondary:hover {
-      background: #d0d0d0;
+      background: #dcd9e8;
     }
 
     .btn-danger {
-      background: #ff6b6b;
+      background: #dc3545;
       color: white;
     }
 
     .btn-danger:hover {
-      background: #ee5a5a;
+      background: #c82333;
     }
 
     .btn:disabled {
@@ -173,19 +177,20 @@
       background: white;
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
       margin-bottom: 16px;
     }
 
     .preview-header {
-      background: #f8f9fa;
+      background: #f1effa;
       padding: 10px 16px;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid #e8e6f0;
       font-size: 13px;
       font-weight: 500;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      color: #0e1a36;
     }
 
     .preview-content {
@@ -201,7 +206,7 @@
       white-space: pre-wrap;
       word-break: break-all;
       margin: 0;
-      color: #333;
+      color: #0e1a36;
     }
 
     .size-warning {
@@ -216,19 +221,19 @@
     .history-section h3 {
       font-size: 14px;
       margin-bottom: 12px;
-      color: #333;
+      color: #0e1a36;
     }
 
     .history-list {
       background: white;
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
     .history-item {
       padding: 12px 16px;
-      border-bottom: 1px solid #f0f0f0;
+      border-bottom: 1px solid #f1effa;
       cursor: pointer;
       transition: background 0.2s;
       display: flex;
@@ -241,11 +246,11 @@
     }
 
     .history-item:hover {
-      background: #f8f9fa;
+      background: #f1effa;
     }
 
     .history-item.active {
-      background: #eef0ff;
+      background: #e8e6f0;
     }
 
     .history-item .info {
@@ -255,7 +260,7 @@
     .history-item .platform {
       font-size: 10px;
       text-transform: uppercase;
-      color: #667eea;
+      color: #3a81f5;
       font-weight: 600;
     }
 
@@ -263,11 +268,13 @@
       font-size: 13px;
       font-weight: 500;
       margin-top: 2px;
+      color: #0e1a36;
     }
 
     .history-item .time {
       font-size: 11px;
-      color: #999;
+      color: #26348c;
+      opacity: 0.7;
     }
 
     .toast {
@@ -275,7 +282,7 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: #333;
+      background: #0e1a36;
       color: white;
       padding: 10px 20px;
       border-radius: 8px;
@@ -292,7 +299,7 @@
 </head>
 <body>
   <div class="header">
-    <div class="logo">NB</div>
+    <div class="logo"><img src="icons/icon48.png" alt="NicoBridge"></div>
     <h1>NicoBridge</h1>
   </div>
 

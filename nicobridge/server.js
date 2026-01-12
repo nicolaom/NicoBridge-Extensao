@@ -14,28 +14,28 @@ const html = `<!DOCTYPE html>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #0e1a36 0%, #26348c 100%);
       min-height: 100vh;
       padding: 40px 20px;
-      color: #333;
+      color: #0e1a36;
     }
     .container {
       max-width: 800px;
       margin: 0 auto;
       background: white;
       border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
       overflow: hidden;
     }
     .header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #26348c 0%, #3a81f5 100%);
       color: white;
       padding: 40px;
       text-align: center;
     }
     .header h1 { font-size: 2.5em; margin-bottom: 10px; }
     .header p { opacity: 0.9; font-size: 1.1em; }
-    .content { padding: 40px; }
+    .content { padding: 40px; background: #f1effa; }
     .status {
       background: #d4edda;
       border: 1px solid #c3e6cb;
@@ -46,19 +46,20 @@ const html = `<!DOCTYPE html>
     }
     .status h2 { color: #155724; margin-bottom: 10px; }
     .status p { color: #155724; }
-    h3 { color: #667eea; margin: 30px 0 15px; font-size: 1.3em; }
+    h3 { color: #3a81f5; margin: 30px 0 15px; font-size: 1.3em; }
     ol, ul { margin-left: 25px; line-height: 1.8; }
     li { margin: 8px 0; }
     code {
-      background: #f5f5f5;
+      background: white;
       padding: 2px 8px;
       border-radius: 4px;
       font-family: Monaco, monospace;
       font-size: 0.9em;
+      border: 1px solid #e8e6f0;
     }
     pre {
-      background: #2d3748;
-      color: #e2e8f0;
+      background: #0e1a36;
+      color: #f1effa;
       padding: 20px;
       border-radius: 8px;
       overflow-x: auto;
@@ -72,7 +73,7 @@ const html = `<!DOCTYPE html>
       margin: 20px 0;
     }
     .file {
-      background: #f8f9fa;
+      background: white;
       padding: 12px;
       border-radius: 6px;
       font-family: Monaco, monospace;
@@ -80,6 +81,7 @@ const html = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 8px;
+      border: 1px solid #e8e6f0;
     }
     .file::before {
       content: "📄";
@@ -88,18 +90,19 @@ const html = `<!DOCTYPE html>
       content: "📁";
     }
     .download-section {
-      background: #f0f4ff;
+      background: white;
       border-radius: 8px;
       padding: 20px;
       margin-top: 30px;
       text-align: center;
+      border: 1px solid #e8e6f0;
     }
     .download-section p {
       margin-bottom: 15px;
     }
     .btn {
       display: inline-block;
-      background: #667eea;
+      background: #3a81f5;
       color: white;
       padding: 12px 24px;
       border-radius: 8px;
@@ -107,7 +110,9 @@ const html = `<!DOCTYPE html>
       font-weight: 500;
       transition: background 0.2s;
     }
-    .btn:hover { background: #5a6fd6; }
+    .btn:hover { background: #26348c; }
+    a { color: #3a81f5; }
+    a:hover { color: #26348c; }
   </style>
 </head>
 <body>
