@@ -52,47 +52,48 @@ A extensao captura automaticamente os seguintes endpoints:
 | Available Fields | `/subscribers/availableFields` | Campos disponiveis para subscribers |
 | Tags | `/tags/list` | Lista de tags do workspace |
 
-## Formato de Captura
+## Formato de Exportacao
 
-### Flow (nicobridge.capture.v1)
+### Bundle Unificado (nicobridge.bundle.v1)
+Ao clicar em "Copiar Tudo" ou "Baixar Tudo", a extensao exporta um JSON unificado contendo flow + availableFields + tags:
+
 ```json
 {
-  "version": "nicobridge.capture.v1",
-  "capturedAt": 1768222445000,
-  "source": {
-    "platform": "manychat",
-    "kind": "manychat.flow",
-    "host": "app.manychat.com",
-    "pageUrl": "https://...",
-    "requestUrl": "https://...",
-    "workspaceId": "fb797887"
+  "version": "nicobridge.bundle.v1",
+  "exportedAt": 1768222445000,
+  "workspace": {
+    "id": "fb797887",
+    "platform": "manychat"
   },
-  "flow": {
-    "id": "content20260112...",
-    "name": "Meu Flow"
-  },
-  "data": { ... }
-}
-```
-
-### Workspace Cache (availableFields / tags)
-Os dados de Available Fields e Tags sao armazenados em cache separado por workspace:
-```json
-{
-  "manychatWorkspaceCache": {
-    "fb797887": {
-      "availableFields": {
-        "capturedAt": 1768222445000,
-        "data": { ... }
-      },
-      "tags": {
-        "capturedAt": 1768222445000,
-        "data": { ... }
-      }
+  "captures": {
+    "flow": {
+      "status": "captured",
+      "capturedAt": 1768222445000,
+      "flowId": "content20260112...",
+      "flowName": "Meu Flow",
+      "requestUrl": "https://...",
+      "data": { ... }
+    },
+    "availableFields": {
+      "status": "captured",
+      "capturedAt": 1768222445000,
+      "data": { ... }
+    },
+    "tags": {
+      "status": "captured",
+      "capturedAt": 1768222445000,
+      "data": { ... }
     }
   }
 }
 ```
+
+**Nota:** Se availableFields ou tags ainda nao foram capturados, o status sera `"missing"` e data sera `null`.
+
+### Armazenamento Interno
+Os dados sao armazenados separadamente no chrome.storage.local:
+- `lastCapture` / `captureHistory` - Flows capturados
+- `manychatWorkspaceCache` - Cache de availableFields e tags por workspace
 
 ## Funcionalidades
 

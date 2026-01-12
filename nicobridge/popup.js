@@ -174,13 +174,60 @@ function renderHistory() {
   });
 }
 
+function buildUnifiedBundle() {
+  if (!currentCapture) return null;
+
+  const workspaceId = currentCapture.source?.workspaceId;
+  const wsData = workspaceId ? (workspaceCache[workspaceId] || {}) : {};
+
+  const bundle = {
+    version: 'nicobridge.bundle.v1',
+    exportedAt: Date.now(),
+    workspace: {
+      id: workspaceId || null,
+      platform: currentCapture.source?.platform || 'unknown'
+    },
+    captures: {
+      flow: {
+        status: 'captured',
+        capturedAt: currentCapture.capturedAt,
+        flowId: currentCapture.flow?.id || null,
+        flowName: currentCapture.flow?.name || null,
+        requestUrl: currentCapture.source?.requestUrl || null,
+        data: currentCapture.data
+      },
+      availableFields: wsData.availableFields ? {
+        status: 'captured',
+        capturedAt: wsData.availableFields.capturedAt,
+        data: wsData.availableFields.data
+      } : {
+        status: 'missing',
+        capturedAt: null,
+        data: null
+      },
+      tags: wsData.tags ? {
+        status: 'captured',
+        capturedAt: wsData.tags.capturedAt,
+        data: wsData.tags.data
+      } : {
+        status: 'missing',
+        capturedAt: null,
+        data: null
+      }
+    }
+  };
+
+  return bundle;
+}
+
 function copyFlowJson() {
   if (!currentCapture) return;
 
   try {
-    const jsonStr = JSON.stringify(currentCapture, null, 2);
+    const bundle = buildUnifiedBundle();
+    const jsonStr = JSON.stringify(bundle, null, 2);
     navigator.clipboard.writeText(jsonStr);
-    showToast('Flow JSON copiado!');
+    showToast('JSON completo copiado!');
   } catch (error) {
     console.error('[NicoBridge] Error copying:', error);
     showToast('Erro ao copiar');
@@ -191,16 +238,17 @@ function downloadFlowJson() {
   if (!currentCapture) return;
 
   try {
-    const jsonStr = JSON.stringify(currentCapture, null, 2);
+    const bundle = buildUnifiedBundle();
+    const jsonStr = JSON.stringify(bundle, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     
     const platform = currentCapture.source?.platform || 'unknown';
     const flowId = currentCapture.flow?.id || 'unknown';
-    const date = new Date(currentCapture.capturedAt);
+    const date = new Date();
     const dateStr = formatDateForFilename(date);
     
-    const filename = `nicobridge_${platform}_${flowId}_${dateStr}.json`;
+    const filename = `nicobridge_${platform}_bundle_${flowId}_${dateStr}.json`;
     
     const a = document.createElement('a');
     a.href = url;
