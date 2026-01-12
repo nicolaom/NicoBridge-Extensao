@@ -4,44 +4,37 @@ const STORAGE_KEYS = {
   WORKSPACE_CACHE: 'manychatWorkspaceCache'
 };
 
-const MAX_PREVIEW_SIZE = 2 * 1024 * 1024;
-
-let currentCapture = null;
 let history = [];
 let workspaceCache = {};
 let selectedFlowIds = new Set();
+let exportMode = 'single';
+let selectedSingleFlowId = null;
 
 const elements = {};
 
 function init() {
   const elementIds = [
-    'emptyState', 'captureView', 'platformBadge', 'workspaceBadge',
-    'flowName', 'flowId', 'timestamp', 'btnCopy', 'btnDownload',
-    'btnRefresh', 'btnClear', 'jsonPreview', 'jsonSize', 'sizeWarning',
-    'historyList', 'toast', 'workspaceCacheSection', 'fieldsStatus',
-    'fieldsTime', 'fieldsActions', 'tagsStatus', 'tagsTime', 'tagsActions',
-    'btnCopyFields', 'btnDownloadFields', 'btnCopyTags', 'btnDownloadTags',
-    'bulkExportSection', 'bulkFlowList', 'selectAll', 'bulkCount',
-    'btnBulkCopy', 'btnBulkDownload'
+    'emptyState', 'mainView', 'btnClear', 'toast',
+    'modeSingle', 'modeMultiple',
+    'flowsStatusIcon', 'flowsStatusHint',
+    'fieldsStatusIcon', 'fieldsStatusHint',
+    'tagsStatusIcon', 'tagsStatusHint',
+    'singleFlowSection', 'singleFlowSelect',
+    'multiFlowSection', 'flowList', 'selectAll', 'selectedCount',
+    'btnExportDownload', 'btnExportCopy'
   ];
   
   elementIds.forEach(id => {
     elements[id] = document.getElementById(id);
   });
 
-  elements.btnCopy.addEventListener('click', copyFlowJson);
-  elements.btnDownload.addEventListener('click', downloadFlowJson);
-  elements.btnRefresh.addEventListener('click', loadData);
-  elements.btnClear.addEventListener('click', clearHistory);
-  
-  elements.btnCopyFields.addEventListener('click', () => copyWorkspaceData('availableFields'));
-  elements.btnDownloadFields.addEventListener('click', () => downloadWorkspaceData('availableFields'));
-  elements.btnCopyTags.addEventListener('click', () => copyWorkspaceData('tags'));
-  elements.btnDownloadTags.addEventListener('click', () => downloadWorkspaceData('tags'));
-  
+  elements.modeSingle.addEventListener('click', () => setExportMode('single'));
+  elements.modeMultiple.addEventListener('click', () => setExportMode('multiple'));
   elements.selectAll.addEventListener('change', handleSelectAll);
-  elements.btnBulkCopy.addEventListener('click', bulkCopy);
-  elements.btnBulkDownload.addEventListener('click', bulkDownload);
+  elements.singleFlowSelect.addEventListener('change', handleSingleFlowChange);
+  elements.btnExportDownload.addEventListener('click', exportDownload);
+  elements.btnExportCopy.addEventListener('click', exportCopy);
+  elements.btnClear.addEventListener('click', clearAll);
 
   loadData();
 }
@@ -54,11 +47,11 @@ async function loadData() {
       STORAGE_KEYS.WORKSPACE_CACHE
     ]);
 
-    currentCapture = result[STORAGE_KEYS.LAST_CAPTURE] || null;
     history = result[STORAGE_KEYS.HISTORY] || [];
     workspaceCache = result[STORAGE_KEYS.WORKSPACE_CACHE] || {};
     
     selectedFlowIds = new Set(history.filter(item => item.flow?.id).map(item => item.flow.id));
+    selectedSingleFlowId = history[0]?.flow?.id || null;
 
     render();
   } catch (error) {
@@ -67,145 +60,120 @@ async function loadData() {
   }
 }
 
+function setExportMode(mode) {
+  exportMode = mode;
+  elements.modeSingle.classList.toggle('active', mode === 'single');
+  elements.modeMultiple.classList.toggle('active', mode === 'multiple');
+  elements.singleFlowSection.style.display = mode === 'single' ? 'block' : 'none';
+  elements.multiFlowSection.style.display = mode === 'multiple' ? 'block' : 'none';
+}
+
 function render() {
-  if (!currentCapture && history.length === 0) {
+  if (history.length === 0) {
     elements.emptyState.style.display = 'block';
-    elements.captureView.style.display = 'none';
+    elements.mainView.style.display = 'none';
     return;
   }
 
   elements.emptyState.style.display = 'none';
-  elements.captureView.style.display = 'block';
+  elements.mainView.style.display = 'block';
 
-  if (currentCapture) {
-    renderCapture(currentCapture);
-    renderWorkspaceCache();
-  }
-  renderBulkExport();
-  renderHistory();
+  renderStatus();
+  renderSingleFlowSelect();
+  renderMultiFlowList();
+  updateSelectedCount();
 }
 
-function renderCapture(capture) {
-  const platform = capture.source?.platform || 'unknown';
-  const platformName = platform.charAt(0).toUpperCase() + platform.slice(1);
-  const workspaceId = capture.source?.workspaceId;
-  
-  elements.platformBadge.textContent = platformName;
-  
-  if (workspaceId) {
-    elements.workspaceBadge.style.display = 'inline';
-    elements.workspaceBadge.textContent = `Workspace: ${workspaceId}`;
-  } else {
-    elements.workspaceBadge.style.display = 'none';
-  }
-  
-  elements.flowName.textContent = capture.flow?.name || 'Untitled';
-  elements.flowId.textContent = `ID: ${capture.flow?.id || 'unknown'}`;
-  
-  const date = new Date(capture.capturedAt);
-  elements.timestamp.textContent = `Capturado em: ${formatDate(date)}`;
+function renderStatus() {
+  const flowCount = history.length;
+  elements.flowsStatusHint.textContent = `${flowCount} capturado${flowCount !== 1 ? 's' : ''}`;
+  elements.flowsStatusIcon.className = 'status-icon ' + (flowCount > 0 ? 'ok' : 'pending');
+  elements.flowsStatusIcon.textContent = flowCount > 0 ? '✓' : '!';
 
-  const jsonStr = JSON.stringify(capture.data, null, 2);
-  const size = new Blob([jsonStr]).size;
-  
-  elements.jsonSize.textContent = formatSize(size);
+  const workspaceIds = [...new Set(history.map(f => f.source?.workspaceId).filter(Boolean))];
+  const currentWsId = workspaceIds[0];
+  const wsData = currentWsId ? (workspaceCache[currentWsId] || {}) : {};
 
-  if (size > MAX_PREVIEW_SIZE) {
-    elements.sizeWarning.style.display = 'block';
-    elements.jsonPreview.textContent = jsonStr.substring(0, 50000) + '\n\n... (truncado)';
-  } else {
-    elements.sizeWarning.style.display = 'none';
-    elements.jsonPreview.textContent = jsonStr;
-  }
+  const hasFields = !!wsData.availableFields;
+  elements.fieldsStatusIcon.className = 'status-icon ' + (hasFields ? 'ok' : 'pending');
+  elements.fieldsStatusIcon.textContent = hasFields ? '✓' : '!';
+  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : 'Navegue pelo ManyChat';
+
+  const hasTags = !!wsData.tags;
+  elements.tagsStatusIcon.className = 'status-icon ' + (hasTags ? 'ok' : 'pending');
+  elements.tagsStatusIcon.textContent = hasTags ? '✓' : '!';
+  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : 'Navegue pelo ManyChat';
 }
 
-function renderWorkspaceCache() {
-  const workspaceId = currentCapture?.source?.workspaceId;
+function renderSingleFlowSelect() {
+  elements.singleFlowSelect.innerHTML = '';
   
-  if (!workspaceId) {
-    elements.workspaceCacheSection.style.display = 'none';
-    return;
-  }
-
-  elements.workspaceCacheSection.style.display = 'block';
-  const wsData = workspaceCache[workspaceId] || {};
-
-  if (wsData.availableFields) {
-    elements.fieldsStatus.textContent = 'Carregado';
-    elements.fieldsStatus.className = 'cache-status loaded';
-    elements.fieldsTime.textContent = `Capturado: ${formatDate(new Date(wsData.availableFields.capturedAt))}`;
-    elements.fieldsActions.style.display = 'flex';
-  } else {
-    elements.fieldsStatus.textContent = 'Não carregado';
-    elements.fieldsStatus.className = 'cache-status not-loaded';
-    elements.fieldsTime.textContent = 'Navegue pelo ManyChat para capturar';
-    elements.fieldsActions.style.display = 'none';
-  }
-
-  if (wsData.tags) {
-    elements.tagsStatus.textContent = 'Carregado';
-    elements.tagsStatus.className = 'cache-status loaded';
-    elements.tagsTime.textContent = `Capturado: ${formatDate(new Date(wsData.tags.capturedAt))}`;
-    elements.tagsActions.style.display = 'flex';
-  } else {
-    elements.tagsStatus.textContent = 'Não carregado';
-    elements.tagsStatus.className = 'cache-status not-loaded';
-    elements.tagsTime.textContent = 'Navegue pelo ManyChat para capturar';
-    elements.tagsActions.style.display = 'none';
-  }
+  history.forEach(item => {
+    const flowId = item.flow?.id;
+    if (!flowId) return;
+    
+    const option = document.createElement('option');
+    option.value = flowId;
+    option.textContent = item.flow?.name || 'Sem nome';
+    option.selected = flowId === selectedSingleFlowId;
+    elements.singleFlowSelect.appendChild(option);
+  });
 }
 
-function renderBulkExport() {
+function renderMultiFlowList() {
+  elements.flowList.innerHTML = '';
+
   if (history.length === 0) {
-    elements.bulkExportSection.style.display = 'none';
+    elements.flowList.innerHTML = '<div class="no-flows">Nenhum flow capturado</div>';
     return;
   }
 
-  elements.bulkExportSection.style.display = 'block';
-  elements.bulkFlowList.innerHTML = '';
-
-  history.forEach((item) => {
+  history.forEach(item => {
     const flowId = item.flow?.id;
     if (!flowId) return;
 
     const div = document.createElement('div');
-    div.className = 'bulk-flow-item';
+    div.className = 'flow-item';
     
     const date = new Date(item.capturedAt);
     const isSelected = selectedFlowIds.has(flowId);
     
     div.innerHTML = `
       <input type="checkbox" data-flow-id="${flowId}" ${isSelected ? 'checked' : ''}>
-      <div class="bulk-flow-info">
-        <div class="bulk-flow-name">${item.flow?.name || 'Untitled'}</div>
-        <div class="bulk-flow-meta">
-          <span>${item.source?.platform || 'unknown'}</span>
-          <span>${formatDate(date)}</span>
-        </div>
+      <div class="flow-item-info">
+        <div class="flow-item-name">${item.flow?.name || 'Sem nome'}</div>
+        <div class="flow-item-meta">${formatDate(date)}</div>
       </div>
     `;
 
     const checkbox = div.querySelector('input[type="checkbox"]');
     checkbox.addEventListener('change', (e) => {
+      e.stopPropagation();
       if (e.target.checked) {
         selectedFlowIds.add(flowId);
       } else {
         selectedFlowIds.delete(flowId);
       }
-      updateBulkCount();
+      updateSelectedCount();
       updateSelectAllState();
     });
 
-    elements.bulkFlowList.appendChild(div);
+    div.addEventListener('click', (e) => {
+      if (e.target.type !== 'checkbox') {
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change'));
+      }
+    });
+
+    elements.flowList.appendChild(div);
   });
 
-  updateBulkCount();
   updateSelectAllState();
 }
 
-function updateBulkCount() {
+function updateSelectedCount() {
   const count = selectedFlowIds.size;
-  elements.bulkCount.textContent = `${count} selecionado${count !== 1 ? 's' : ''}`;
+  elements.selectedCount.textContent = `${count} selecionado${count !== 1 ? 's' : ''}`;
 }
 
 function updateSelectAllState() {
@@ -217,142 +185,32 @@ function updateSelectAllState() {
 function handleSelectAll(e) {
   if (e.target.checked) {
     history.forEach(item => {
-      if (item.flow?.id) {
-        selectedFlowIds.add(item.flow.id);
-      }
+      if (item.flow?.id) selectedFlowIds.add(item.flow.id);
     });
   } else {
     selectedFlowIds.clear();
   }
-  renderBulkExport();
+  renderMultiFlowList();
+  updateSelectedCount();
 }
 
-function renderHistory() {
-  elements.historyList.innerHTML = '';
-
-  if (history.length === 0) {
-    elements.historyList.innerHTML = '<div style="padding: 16px; text-align: center; color: #999; font-size: 13px;">Nenhum histórico</div>';
-    return;
-  }
-
-  history.forEach((item, index) => {
-    const div = document.createElement('div');
-    div.className = 'history-item' + (item.capturedAt === currentCapture?.capturedAt ? ' active' : '');
-    
-    const date = new Date(item.capturedAt);
-    
-    div.innerHTML = `
-      <div class="info">
-        <div class="platform">${item.source?.platform || 'unknown'}</div>
-        <div class="name">${item.flow?.name || 'Untitled'}</div>
-      </div>
-      <div class="time">${formatTime(date)}</div>
-    `;
-
-    div.addEventListener('click', () => {
-      currentCapture = item;
-      render();
-    });
-
-    elements.historyList.appendChild(div);
-  });
+function handleSingleFlowChange(e) {
+  selectedSingleFlowId = e.target.value;
 }
 
-function buildUnifiedBundle() {
-  if (!currentCapture) return null;
-
-  const workspaceId = currentCapture.source?.workspaceId;
-  const wsData = workspaceId ? (workspaceCache[workspaceId] || {}) : {};
-
-  const bundle = {
-    version: 'nicobridge.bundle.v1',
-    exportedAt: Date.now(),
-    workspace: {
-      id: workspaceId || null,
-      platform: currentCapture.source?.platform || 'unknown'
-    },
-    captures: {
-      flow: {
-        status: 'captured',
-        capturedAt: currentCapture.capturedAt,
-        flowId: currentCapture.flow?.id || null,
-        flowName: currentCapture.flow?.name || null,
-        requestUrl: currentCapture.source?.requestUrl || null,
-        data: currentCapture.data
-      },
-      availableFields: wsData.availableFields ? {
-        status: 'captured',
-        capturedAt: wsData.availableFields.capturedAt,
-        data: wsData.availableFields.data
-      } : {
-        status: 'missing',
-        capturedAt: null,
-        data: null
-      },
-      tags: wsData.tags ? {
-        status: 'captured',
-        capturedAt: wsData.tags.capturedAt,
-        data: wsData.tags.data
-      } : {
-        status: 'missing',
-        capturedAt: null,
-        data: null
-      }
-    }
-  };
-
-  return bundle;
-}
-
-function copyFlowJson() {
-  if (!currentCapture) return;
-
-  try {
-    const bundle = buildUnifiedBundle();
-    const jsonStr = JSON.stringify(bundle, null, 2);
-    navigator.clipboard.writeText(jsonStr);
-    showToast('JSON completo copiado!');
-  } catch (error) {
-    console.error('[NicoBridge] Error copying:', error);
-    showToast('Erro ao copiar');
-  }
-}
-
-function downloadFlowJson() {
-  if (!currentCapture) return;
-
-  try {
-    const bundle = buildUnifiedBundle();
-    const jsonStr = JSON.stringify(bundle, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    
-    const platform = currentCapture.source?.platform || 'unknown';
-    const flowId = currentCapture.flow?.id || 'unknown';
-    const date = new Date();
-    const dateStr = formatDateForFilename(date);
-    
-    const filename = `nicobridge_${platform}_bundle_${flowId}_${dateStr}.json`;
-    
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    
-    URL.revokeObjectURL(url);
-    showToast('Download iniciado!');
-  } catch (error) {
-    console.error('[NicoBridge] Error downloading:', error);
-    showToast('Erro ao baixar');
-  }
-}
-
-function buildBulkBundle() {
-  const selectedFlows = history.filter(item => item.flow?.id && selectedFlowIds.has(item.flow.id));
+function buildExportBundle() {
+  let flowsToExport = [];
   
-  if (selectedFlows.length === 0) return null;
+  if (exportMode === 'single') {
+    const flow = history.find(item => item.flow?.id === selectedSingleFlowId);
+    if (flow) flowsToExport = [flow];
+  } else {
+    flowsToExport = history.filter(item => item.flow?.id && selectedFlowIds.has(item.flow.id));
+  }
 
-  const workspaceIds = [...new Set(selectedFlows.map(f => f.source?.workspaceId).filter(Boolean))];
+  if (flowsToExport.length === 0) return null;
+
+  const workspaceIds = [...new Set(flowsToExport.map(f => f.source?.workspaceId).filter(Boolean))];
   
   const workspacesData = {};
   workspaceIds.forEach(wsId => {
@@ -362,126 +220,53 @@ function buildBulkBundle() {
         status: 'captured',
         capturedAt: wsData.availableFields.capturedAt,
         data: wsData.availableFields.data
-      } : {
-        status: 'missing',
-        capturedAt: null,
-        data: null
-      },
+      } : { status: 'missing', capturedAt: null, data: null },
       tags: wsData.tags ? {
         status: 'captured',
         capturedAt: wsData.tags.capturedAt,
         data: wsData.tags.data
-      } : {
-        status: 'missing',
-        capturedAt: null,
-        data: null
-      }
+      } : { status: 'missing', capturedAt: null, data: null }
     };
   });
 
-  const bundle = {
+  return {
     version: 'nicobridge.bulk.v1',
     exportedAt: Date.now(),
-    totalFlows: selectedFlows.length,
+    totalFlows: flowsToExport.length,
     workspaces: workspacesData,
-    flows: selectedFlows.map(item => ({
+    flows: flowsToExport.map(item => ({
       flowId: item.flow?.id || null,
       flowName: item.flow?.name || null,
       capturedAt: item.capturedAt,
       workspaceId: item.source?.workspaceId || null,
       platform: item.source?.platform || 'unknown',
-      requestUrl: item.source?.requestUrl || null,
       data: item.data
     }))
   };
-
-  return bundle;
 }
 
-function bulkCopy() {
-  if (selectedFlowIds.size === 0) {
+function exportDownload() {
+  const bundle = buildExportBundle();
+  if (!bundle) {
     showToast('Selecione pelo menos um flow');
     return;
   }
 
   try {
-    const bundle = buildBulkBundle();
-    const jsonStr = JSON.stringify(bundle, null, 2);
-    navigator.clipboard.writeText(jsonStr);
-    showToast(`${selectedFlowIds.size} flow(s) copiado(s)!`);
-  } catch (error) {
-    console.error('[NicoBridge] Error copying bulk:', error);
-    showToast('Erro ao copiar');
-  }
-}
-
-function bulkDownload() {
-  if (selectedFlowIds.size === 0) {
-    showToast('Selecione pelo menos um flow');
-    return;
-  }
-
-  try {
-    const bundle = buildBulkBundle();
     const jsonStr = JSON.stringify(bundle, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     
     const date = new Date();
     const dateStr = formatDateForFilename(date);
-    
-    const filename = `nicobridge_bulk_${selectedFlowIds.size}flows_${dateStr}.json`;
-    
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    
-    URL.revokeObjectURL(url);
-    showToast('Download iniciado!');
-  } catch (error) {
-    console.error('[NicoBridge] Error downloading bulk:', error);
-    showToast('Erro ao baixar');
-  }
-}
-
-function copyWorkspaceData(dataType) {
-  const workspaceId = currentCapture?.source?.workspaceId;
-  if (!workspaceId) return;
-
-  const wsData = workspaceCache[workspaceId];
-  if (!wsData || !wsData[dataType]) return;
-
-  try {
-    const jsonStr = JSON.stringify(wsData[dataType].data, null, 2);
-    navigator.clipboard.writeText(jsonStr);
-    showToast(`${dataType === 'availableFields' ? 'Available Fields' : 'Tags'} copiado!`);
-  } catch (error) {
-    console.error('[NicoBridge] Error copying:', error);
-    showToast('Erro ao copiar');
-  }
-}
-
-function downloadWorkspaceData(dataType) {
-  const workspaceId = currentCapture?.source?.workspaceId;
-  if (!workspaceId) return;
-
-  const wsData = workspaceCache[workspaceId];
-  if (!wsData || !wsData[dataType]) return;
-
-  try {
-    const jsonStr = JSON.stringify(wsData[dataType].data, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    
-    const date = new Date(wsData[dataType].capturedAt);
-    const dateStr = formatDateForFilename(date);
-    
-    const filename = `nicobridge_manychat_${dataType}_${workspaceId}_${dateStr}.json`;
+    const count = bundle.totalFlows;
+    const filename = count === 1 
+      ? `nicobridge_${bundle.flows[0].flowName || 'flow'}_${dateStr}.json`
+      : `nicobridge_${count}flows_${dateStr}.json`;
     
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = filename.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
     a.click();
     
     URL.revokeObjectURL(url);
@@ -492,8 +277,26 @@ function downloadWorkspaceData(dataType) {
   }
 }
 
-async function clearHistory() {
-  if (!confirm('Limpar todo o histórico de capturas e cache de workspaces?')) return;
+function exportCopy() {
+  const bundle = buildExportBundle();
+  if (!bundle) {
+    showToast('Selecione pelo menos um flow');
+    return;
+  }
+
+  try {
+    const jsonStr = JSON.stringify(bundle, null, 2);
+    navigator.clipboard.writeText(jsonStr);
+    const count = bundle.totalFlows;
+    showToast(`${count} flow${count !== 1 ? 's' : ''} copiado${count !== 1 ? 's' : ''}!`);
+  } catch (error) {
+    console.error('[NicoBridge] Error copying:', error);
+    showToast('Erro ao copiar');
+  }
+}
+
+async function clearAll() {
+  if (!confirm('Limpar todos os dados capturados?')) return;
 
   try {
     await chrome.storage.local.set({
@@ -501,11 +304,11 @@ async function clearHistory() {
       [STORAGE_KEYS.HISTORY]: [],
       [STORAGE_KEYS.WORKSPACE_CACHE]: {}
     });
-    currentCapture = null;
     history = [];
     workspaceCache = {};
+    selectedFlowIds.clear();
     render();
-    showToast('Histórico e cache limpos!');
+    showToast('Dados limpos!');
   } catch (error) {
     console.error('[NicoBridge] Error clearing:', error);
     showToast('Erro ao limpar');
@@ -515,23 +318,13 @@ async function clearHistory() {
 function showToast(message) {
   elements.toast.textContent = message;
   elements.toast.classList.add('show');
-  setTimeout(() => {
-    elements.toast.classList.remove('show');
-  }, 2000);
+  setTimeout(() => elements.toast.classList.remove('show'), 2000);
 }
 
 function formatDate(date) {
   return date.toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
-function formatTime(date) {
-  return date.toLocaleString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit'
   });
@@ -539,13 +332,7 @@ function formatTime(date) {
 
 function formatDateForFilename(date) {
   const pad = n => n.toString().padStart(2, '0');
-  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
-
-function formatSize(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}`;
 }
 
 document.addEventListener('DOMContentLoaded', init);

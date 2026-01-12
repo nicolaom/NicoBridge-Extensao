@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,10 +12,10 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      width: 450px;
-      min-height: 300px;
-      max-height: 650px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 400px;
+      min-height: 200px;
+      max-height: 500px;
       overflow: hidden;
       background: #f1effa;
       color: #0e1a36;
@@ -24,20 +24,15 @@
     .header {
       background: linear-gradient(135deg, #26348c 0%, #3a81f5 100%);
       color: white;
-      padding: 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 600;
+      gap: 10px;
     }
 
     .header .logo {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 6px;
       overflow: hidden;
     }
@@ -48,10 +43,30 @@
       object-fit: cover;
     }
 
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .header .btn-clear {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .header .btn-clear:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
     .content {
-      padding: 16px;
+      padding: 12px;
       overflow-y: auto;
-      max-height: 550px;
+      max-height: 440px;
     }
 
     .empty-state {
@@ -61,310 +76,307 @@
     }
 
     .empty-state .icon {
-      font-size: 48px;
-      margin-bottom: 16px;
+      font-size: 40px;
+      margin-bottom: 12px;
       opacity: 0.5;
     }
 
     .empty-state h2 {
-      font-size: 16px;
-      margin-bottom: 8px;
+      font-size: 15px;
+      margin-bottom: 6px;
       color: #0e1a36;
     }
 
     .empty-state p {
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.4;
     }
 
-    .capture-info {
+    .mode-switch {
       background: white;
       border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
-    }
-
-    .capture-info .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .capture-info .badge {
-      background: #3a81f5;
-      color: white;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .capture-info .badge.workspace {
-      background: #26348c;
-    }
-
-    .capture-info .flow-name {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #0e1a36;
-    }
-
-    .capture-info .flow-id {
-      font-size: 12px;
-      color: #26348c;
-      word-break: break-all;
-    }
-
-    .capture-info .timestamp {
-      font-size: 11px;
-      color: #26348c;
-      opacity: 0.7;
-      margin-top: 8px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .btn {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: #3a81f5;
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: #26348c;
-    }
-
-    .btn-secondary {
-      background: #e8e6f0;
-      color: #0e1a36;
-    }
-
-    .btn-secondary:hover {
-      background: #dcd9e8;
-    }
-
-    .btn-danger {
-      background: #dc3545;
-      color: white;
-    }
-
-    .btn-danger:hover {
-      background: #c82333;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .workspace-cache {
-      background: white;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
-    }
-
-    .workspace-cache h4 {
-      font-size: 13px;
-      color: #26348c;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cache-item {
       padding: 10px;
-      background: #f1effa;
-      border-radius: 6px;
       margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
-    .cache-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .cache-item .cache-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .cache-item .cache-label {
+    .mode-switch label {
+      font-size: 13px;
       font-weight: 600;
+      color: #0e1a36;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .mode-options {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: 2px solid #e8e6f0;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .mode-btn:hover {
+      border-color: #3a81f5;
+    }
+
+    .mode-btn.active {
+      border-color: #3a81f5;
+      background: #f0f7ff;
+    }
+
+    .mode-btn .mode-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .mode-btn .mode-label {
       font-size: 12px;
+      font-weight: 500;
       color: #0e1a36;
     }
 
-    .cache-item .cache-status {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 10px;
+    .mode-btn .mode-desc {
+      font-size: 10px;
+      color: #26348c;
+      margin-top: 2px;
     }
 
-    .cache-status.loaded {
+    .status-card {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+    }
+
+    .status-card h3 {
+      font-size: 12px;
+      color: #26348c;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8f7fc;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .status-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .status-icon.ok {
       background: #d4edda;
       color: #155724;
     }
 
-    .cache-status.not-loaded {
-      background: #f8d7da;
-      color: #721c24;
-    }
-
-    .cache-item .cache-time {
-      font-size: 10px;
-      color: #26348c;
-      opacity: 0.7;
-      margin-bottom: 8px;
-    }
-
-    .cache-item .cache-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .cache-item .btn {
-      padding: 5px 10px;
-      font-size: 11px;
-    }
-
-    .preview-section {
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
-      margin-bottom: 16px;
-    }
-
-    .preview-header {
-      background: #f1effa;
-      padding: 10px 16px;
-      border-bottom: 1px solid #e8e6f0;
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #0e1a36;
-    }
-
-    .preview-content {
-      padding: 12px;
-      max-height: 150px;
-      overflow: auto;
-    }
-
-    .preview-content pre {
-      font-family: 'Monaco', 'Menlo', monospace;
-      font-size: 11px;
-      line-height: 1.4;
-      white-space: pre-wrap;
-      word-break: break-all;
-      margin: 0;
-      color: #0e1a36;
-    }
-
-    .size-warning {
+    .status-icon.pending {
       background: #fff3cd;
       color: #856404;
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 4px;
-      margin-bottom: 8px;
     }
 
-    .history-section h3 {
-      font-size: 14px;
-      margin-bottom: 12px;
+    .status-label {
+      flex: 1;
+      font-weight: 500;
       color: #0e1a36;
     }
 
-    .history-list {
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+    .status-hint {
+      font-size: 10px;
+      color: #26348c;
     }
 
-    .history-item {
-      padding: 12px 16px;
-      border-bottom: 1px solid #f1effa;
-      cursor: pointer;
-      transition: background 0.2s;
+    .flow-selector {
+      background: white;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+      overflow: hidden;
+    }
+
+    .flow-selector-header {
+      padding: 10px 12px;
+      background: #f8f7fc;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1px solid #e8e6f0;
     }
 
-    .history-item:last-child {
+    .flow-selector-header label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0e1a36;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .flow-selector-header input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #3a81f5;
+    }
+
+    .flow-count {
+      font-size: 11px;
+      color: #26348c;
+      background: #e8e6f0;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .flow-list {
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .flow-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1effa;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .flow-item:last-child {
       border-bottom: none;
     }
 
-    .history-item:hover {
-      background: #f1effa;
+    .flow-item:hover {
+      background: #f8f7fc;
     }
 
-    .history-item.active {
-      background: #e8e6f0;
+    .flow-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #3a81f5;
     }
 
-    .history-item .info {
+    .flow-item-info {
       flex: 1;
+      min-width: 0;
     }
 
-    .history-item .platform {
-      font-size: 10px;
-      text-transform: uppercase;
-      color: #3a81f5;
-      font-weight: 600;
-    }
-
-    .history-item .name {
-      font-size: 13px;
+    .flow-item-name {
+      font-size: 12px;
       font-weight: 500;
-      margin-top: 2px;
       color: #0e1a36;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .history-item .time {
-      font-size: 11px;
+    .flow-item-meta {
+      font-size: 10px;
       color: #26348c;
-      opacity: 0.7;
+    }
+
+    .single-flow-display {
+      padding: 12px;
+    }
+
+    .single-flow-select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #e8e6f0;
+      border-radius: 6px;
+      font-size: 12px;
+      background: white;
+      color: #0e1a36;
+      cursor: pointer;
+    }
+
+    .export-section {
+      background: #3a81f5;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(58,129,245,0.3);
+    }
+
+    .export-btn {
+      width: 100%;
+      padding: 14px;
+      background: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #3a81f5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .export-btn:hover {
+      background: #f0f7ff;
+    }
+
+    .export-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .export-btn.secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .export-btn.secondary:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .export-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
       background: #0e1a36;
       color: white;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
@@ -375,110 +387,11 @@
       opacity: 1;
     }
 
-    .bulk-export-section {
-      background: white;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
-    }
-
-    .bulk-export-section h3 {
-      font-size: 14px;
-      margin-bottom: 12px;
-      color: #0e1a36;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .bulk-export-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .bulk-select-all {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .no-flows {
+      text-align: center;
+      padding: 20px;
+      color: #26348c;
       font-size: 12px;
-      color: #26348c;
-      cursor: pointer;
-    }
-
-    .bulk-select-all input {
-      width: 16px;
-      height: 16px;
-      accent-color: #3a81f5;
-    }
-
-    .bulk-count {
-      font-size: 12px;
-      color: #26348c;
-      background: #f1effa;
-      padding: 4px 10px;
-      border-radius: 12px;
-    }
-
-    .bulk-flow-list {
-      max-height: 200px;
-      overflow-y: auto;
-      border: 1px solid #e8e6f0;
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-
-    .bulk-flow-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-bottom: 1px solid #f1effa;
-      transition: background 0.2s;
-    }
-
-    .bulk-flow-item:last-child {
-      border-bottom: none;
-    }
-
-    .bulk-flow-item:hover {
-      background: #f8f7fc;
-    }
-
-    .bulk-flow-item input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: #3a81f5;
-      flex-shrink: 0;
-    }
-
-    .bulk-flow-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .bulk-flow-name {
-      font-size: 13px;
-      font-weight: 500;
-      color: #0e1a36;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bulk-flow-meta {
-      font-size: 11px;
-      color: #26348c;
-      opacity: 0.7;
-      display: flex;
-      gap: 8px;
-    }
-
-    .bulk-actions {
-      display: flex;
-      gap: 8px;
     }
   </style>
 </head>
@@ -486,107 +399,78 @@
   <div class="header">
     <div class="logo"><img src="icons/icon48.png" alt="NicoBridge"></div>
     <h1>NicoBridge</h1>
+    <button id="btnClear" class="btn-clear">Limpar</button>
   </div>
 
   <div class="content">
     <div id="emptyState" class="empty-state">
       <div class="icon">📦</div>
-      <h2>Nenhuma captura ainda</h2>
-      <p>Abra um flow no ManyChat para capturar o JSON automaticamente.</p>
+      <h2>Nenhum flow capturado</h2>
+      <p>Abra e navegue por flows no ManyChat para capturar automaticamente.</p>
     </div>
 
-    <div id="captureView" style="display: none;">
-      <div class="capture-info">
-        <div class="meta">
-          <span id="platformBadge" class="badge">ManyChat</span>
-          <span id="workspaceBadge" class="badge workspace" style="display: none;">Workspace: --</span>
-        </div>
-        <div id="flowName" class="flow-name">Flow Name</div>
-        <div id="flowId" class="flow-id">ID: flow_id</div>
-        <div id="timestamp" class="timestamp">Capturado em: --</div>
-      </div>
-
-      <div class="actions">
-        <button id="btnCopy" class="btn btn-primary">
-          <span>📋</span> Copiar Tudo
-        </button>
-        <button id="btnDownload" class="btn btn-primary">
-          <span>💾</span> Baixar Tudo
-        </button>
-        <button id="btnRefresh" class="btn btn-secondary">
-          <span>🔄</span> Atualizar
-        </button>
-        <button id="btnClear" class="btn btn-danger">
-          <span>🗑️</span> Limpar
-        </button>
-      </div>
-
-      <div id="workspaceCacheSection" class="workspace-cache" style="display: none;">
-        <h4>📂 Cache do Workspace</h4>
-        
-        <div class="cache-item">
-          <div class="cache-header">
-            <span class="cache-label">Available Fields</span>
-            <span id="fieldsStatus" class="cache-status not-loaded">Não carregado</span>
+    <div id="mainView" style="display: none;">
+      <div class="mode-switch">
+        <label>Como deseja exportar?</label>
+        <div class="mode-options">
+          <div id="modeSingle" class="mode-btn active" data-mode="single">
+            <div class="mode-icon">📄</div>
+            <div class="mode-label">Flow Único</div>
+            <div class="mode-desc">Escolha 1 flow</div>
           </div>
-          <div id="fieldsTime" class="cache-time"></div>
-          <div class="cache-actions" id="fieldsActions" style="display: none;">
-            <button id="btnCopyFields" class="btn btn-primary">📋 Copiar</button>
-            <button id="btnDownloadFields" class="btn btn-primary">💾 Baixar</button>
-          </div>
-        </div>
-
-        <div class="cache-item">
-          <div class="cache-header">
-            <span class="cache-label">Tags</span>
-            <span id="tagsStatus" class="cache-status not-loaded">Não carregado</span>
-          </div>
-          <div id="tagsTime" class="cache-time"></div>
-          <div class="cache-actions" id="tagsActions" style="display: none;">
-            <button id="btnCopyTags" class="btn btn-primary">📋 Copiar</button>
-            <button id="btnDownloadTags" class="btn btn-primary">💾 Baixar</button>
+          <div id="modeMultiple" class="mode-btn" data-mode="multiple">
+            <div class="mode-icon">📚</div>
+            <div class="mode-label">Vários Flows</div>
+            <div class="mode-desc">Selecione múltiplos</div>
           </div>
         </div>
       </div>
 
-      <div class="preview-section">
-        <div class="preview-header">
-          <span>Preview do Flow JSON</span>
-          <span id="jsonSize"></span>
-        </div>
-        <div id="sizeWarning" class="size-warning" style="display: none;">
-          JSON muito grande para preview completo. Use o botão Baixar.
-        </div>
-        <div class="preview-content">
-          <pre id="jsonPreview"></pre>
+      <div class="status-card">
+        <h3>Status dos Dados</h3>
+        <div class="status-list">
+          <div class="status-item">
+            <div id="flowsStatusIcon" class="status-icon ok">✓</div>
+            <span class="status-label">Flows</span>
+            <span id="flowsStatusHint" class="status-hint">0 capturados</span>
+          </div>
+          <div class="status-item">
+            <div id="fieldsStatusIcon" class="status-icon pending">!</div>
+            <span class="status-label">Campos (Fields)</span>
+            <span id="fieldsStatusHint" class="status-hint">Navegue pelo ManyChat</span>
+          </div>
+          <div class="status-item">
+            <div id="tagsStatusIcon" class="status-icon pending">!</div>
+            <span class="status-label">Tags</span>
+            <span id="tagsStatusHint" class="status-hint">Navegue pelo ManyChat</span>
+          </div>
         </div>
       </div>
 
-      <div id="bulkExportSection" class="bulk-export-section">
-        <div class="bulk-export-header">
-          <h3>📦 Exportar em Massa</h3>
-          <span id="bulkCount" class="bulk-count">0 selecionados</span>
+      <div id="singleFlowSection" class="flow-selector">
+        <div class="single-flow-display">
+          <select id="singleFlowSelect" class="single-flow-select"></select>
         </div>
-        <div class="bulk-export-header">
-          <label class="bulk-select-all">
+      </div>
+
+      <div id="multiFlowSection" class="flow-selector" style="display: none;">
+        <div class="flow-selector-header">
+          <label>
             <input type="checkbox" id="selectAll" checked>
-            <span>Selecionar todos</span>
+            Selecionar todos
           </label>
+          <span id="selectedCount" class="flow-count">0 selecionados</span>
         </div>
-        <div id="bulkFlowList" class="bulk-flow-list"></div>
-        <div class="bulk-actions">
-          <button id="btnBulkCopy" class="btn btn-primary">
-            <span>📋</span> Copiar Selecionados
-          </button>
-          <button id="btnBulkDownload" class="btn btn-primary">
-            <span>💾</span> Baixar Selecionados
-          </button>
-        </div>
+        <div id="flowList" class="flow-list"></div>
       </div>
 
-      <div class="history-section">
-        <h3>Visualizar Flow Individual</h3>
-        <div id="historyList" class="history-list"></div>
+      <div class="export-section">
+        <button id="btnExportDownload" class="export-btn">
+          <span>💾</span> Baixar JSON
+        </button>
+        <button id="btnExportCopy" class="export-btn secondary">
+          <span>📋</span> Copiar para Área de Transferência
+        </button>
       </div>
     </div>
   </div>
