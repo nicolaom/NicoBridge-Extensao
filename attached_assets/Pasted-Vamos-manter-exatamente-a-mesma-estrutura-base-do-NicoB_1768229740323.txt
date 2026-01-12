@@ -1,0 +1,54 @@
+Vamos manter exatamente a mesma estrutura base do NicoBridge que você já implementou (Manifest V3, inject.js interceptando fetch/XHR, content.js repassando via postMessage, background.js normalizando e salvando no chrome.storage.local, popup com histórico e export). Agora ajuste apenas o necessário para também capturar e exportar dois novos JSONs do ManyChat além do flow.
+
+Novos endpoints ManyChat para capturar (além do já existente /flow/getFlowData):
+1) Available Fields
+- GET https://app.manychat.com/<workspaceId>/subscribers/availableFields?allow_user_id=true
+- Identificar por pathname contendo: /subscribers/availableFields
+
+2) Tags
+- GET https://app.manychat.com/<workspaceId>/tags/list?type=user
+- Identificar por pathname contendo: /tags/list
+
+Requisitos de captura (ManyChat)
+- No adaptador manychat.js, ampliar isTargetRequest para retornar true para:
+  - /flow/getFlowData
+  - /subscribers/availableFields
+  - /tags/list
+- Implementar uma função classifyRequest(requestUrl) que retorne um tipo:
+  - "flow" | "availableFields" | "tags"
+- parseCapture deve gerar um objeto normalizado com:
+  - platform: "manychat"
+  - kind: "manychat.flow" | "manychat.availableFields" | "manychat.tags"
+  - workspaceId: extraído do pageUrl (primeiro segmento do path, ex: fb797887)
+  - flowId/flowName apenas quando kind=flow:
+    - flowId: payload.flow.ns (fallback: ns da query string do requestUrl)
+    - flowName: payload.flow.name (fallback: "Untitled")
+  - data: payload original
+
+Persistência (manter a base e só adicionar)
+- Fluxos (kind=manychat.flow) continuam indo para o mesmo last/history já existente.
+- Criar um cache adicional no chrome.storage.local chamado manychatWorkspaceCache para os JSONs auxiliares:
+  manychatWorkspaceCache[workspaceId].availableFields = { capturedAt, data }
+  manychatWorkspaceCache[workspaceId].tags = { capturedAt, data }
+- Não duplicar availableFields/tags no histórico de flows, guardar apenas no cache do workspace.
+
+Popup (manter a base e só adicionar)
+- Ao visualizar um item de flow no popup, mostrar também o status do cache do workspaceId:
+  - AvailableFields: carregado ou não, com capturedAt
+  - Tags: carregado ou não, com capturedAt
+- Adicionar botões para cada um (se disponível):
+  - Copiar AvailableFields JSON
+  - Baixar AvailableFields JSON
+  - Copiar Tags JSON
+  - Baixar Tags JSON
+- Nome do arquivo ao baixar:
+  - nicobridge_manychat_availableFields_<workspaceId>_<yyyymmdd_hhmmss>.json
+  - nicobridge_manychat_tags_<workspaceId>_<yyyymmdd_hhmmss>.json
+
+Regras gerais
+- Não adicionar permissões extras além do necessário.
+- Não ler cookies nem replicar requests, apenas observar as respostas já recebidas.
+- Não quebrar o site: tudo com try/catch e falhas silenciosas.
+- Manter o código legível e modular para futuramente adicionar outros adaptadores e endpoints.
+
+Implemente as alterações completas no projeto existente, preservando a estrutura e organização base, apenas estendendo o ManyChat para capturar esses novos JSONs.

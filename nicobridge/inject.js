@@ -17,7 +17,9 @@
 
   function shouldIntercept(url) {
     try {
-      return url.includes('/flow/getFlowData');
+      return url.includes('/flow/getFlowData') ||
+             url.includes('/subscribers/availableFields') ||
+             url.includes('/tags/list');
     } catch {
       return false;
     }
@@ -71,5 +73,5 @@
     return originalXHRSend.apply(this, args);
   };
 
-  console.log('[NicoBridge] Inject script loaded');
+  console.log('[NicoBridge] Inject script loaded (v2 - with availableFields & tags)');
 })();

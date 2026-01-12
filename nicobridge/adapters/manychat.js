@@ -16,61 +16,114 @@ const ManyChatAdapter = {
 
   isTargetRequest(requestUrl, method, headers) {
     try {
-      return requestUrl.includes('/flow/getFlowData');
+      return requestUrl.includes('/flow/getFlowData') ||
+             requestUrl.includes('/subscribers/availableFields') ||
+             requestUrl.includes('/tags/list');
     } catch {
       return false;
     }
   },
 
+  classifyRequest(requestUrl) {
+    if (requestUrl.includes('/flow/getFlowData')) {
+      return 'flow';
+    }
+    if (requestUrl.includes('/subscribers/availableFields')) {
+      return 'availableFields';
+    }
+    if (requestUrl.includes('/tags/list')) {
+      return 'tags';
+    }
+    return null;
+  },
+
+  extractWorkspaceId(pageUrl) {
+    try {
+      const url = new URL(pageUrl);
+      const pathParts = url.pathname.split('/').filter(Boolean);
+      if (pathParts.length > 0) {
+        return pathParts[0];
+      }
+    } catch {
+    }
+    return null;
+  },
+
   parseCapture({ pageUrl, requestUrl, payload }) {
     try {
-      let flowId = null;
-      let flowName = null;
-      let pageId = null;
+      const requestType = this.classifyRequest(requestUrl);
+      const workspaceId = this.extractWorkspaceId(pageUrl);
 
-      if (payload && payload.flow) {
-        flowId = payload.flow.ns || null;
-        flowName = payload.flow.name || null;
-        pageId = payload.flow.page_id || null;
+      if (requestType === 'flow') {
+        return this.parseFlowCapture({ pageUrl, requestUrl, payload, workspaceId });
       }
 
-      if (!flowId) {
-        try {
-          const url = new URL(requestUrl);
-          flowId = url.searchParams.get('ns');
-        } catch {
-        }
+      if (requestType === 'availableFields') {
+        return {
+          platform: this.id,
+          kind: 'manychat.availableFields',
+          host: 'app.manychat.com',
+          workspaceId,
+          raw: payload
+        };
       }
 
-      if (!flowId) {
-        try {
-          const pathMatch = requestUrl.match(/\/([^/]+)\/flow\/getFlowData/);
-          if (pathMatch) {
-            pageId = pathMatch[1];
-          }
-        } catch {
-        }
+      if (requestType === 'tags') {
+        return {
+          platform: this.id,
+          kind: 'manychat.tags',
+          host: 'app.manychat.com',
+          workspaceId,
+          raw: payload
+        };
       }
 
-      return {
-        platform: this.id,
-        host: 'app.manychat.com',
-        flowId: flowId || 'unknown',
-        flowName: flowName || 'Untitled',
-        pageId,
-        raw: payload
-      };
+      return null;
     } catch (error) {
       console.error('[NicoBridge] ManyChat parseCapture error:', error);
-      return {
-        platform: this.id,
-        host: 'app.manychat.com',
-        flowId: 'unknown',
-        flowName: 'Untitled',
-        pageId: null,
-        raw: payload
-      };
+      return null;
     }
+  },
+
+  parseFlowCapture({ pageUrl, requestUrl, payload, workspaceId }) {
+    let flowId = null;
+    let flowName = null;
+    let pageId = null;
+
+    if (payload && payload.flow) {
+      flowId = payload.flow.ns || null;
+      flowName = payload.flow.name || null;
+      pageId = payload.flow.page_id || null;
+    }
+
+    if (!flowId) {
+      try {
+        const url = new URL(requestUrl);
+        flowId = url.searchParams.get('ns');
+      } catch {
+      }
+    }
+
+    if (!flowId) {
+      try {
+        const pathMatch = requestUrl.match(/\/([^/]+)\/flow\/getFlowData/);
+        if (pathMatch) {
+          pageId = pathMatch[1];
+        }
+      } catch {
+      }
+    }
+
+    return {
+      platform: this.id,
+      kind: 'manychat.flow',
+      host: 'app.manychat.com',
+      workspaceId,
+      flowId: flowId || 'unknown',
+      flowName: flowName || 'Untitled',
+      pageId,
+      raw: payload
+    };
   }
 };
 

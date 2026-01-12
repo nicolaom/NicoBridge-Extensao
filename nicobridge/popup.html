@@ -13,9 +13,9 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      width: 420px;
+      width: 450px;
       min-height: 300px;
-      max-height: 600px;
+      max-height: 650px;
       overflow: hidden;
       background: #f1effa;
       color: #0e1a36;
@@ -51,7 +51,7 @@
     .content {
       padding: 16px;
       overflow-y: auto;
-      max-height: 500px;
+      max-height: 550px;
     }
 
     .empty-state {
@@ -101,6 +101,10 @@
       font-weight: 500;
     }
 
+    .capture-info .badge.workspace {
+      background: #26348c;
+    }
+
     .capture-info .flow-name {
       font-size: 16px;
       font-weight: 600;
@@ -129,10 +133,10 @@
     }
 
     .btn {
-      padding: 8px 16px;
+      padding: 8px 14px;
       border: none;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s;
@@ -173,6 +177,80 @@
       cursor: not-allowed;
     }
 
+    .workspace-cache {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+    }
+
+    .workspace-cache h4 {
+      font-size: 13px;
+      color: #26348c;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cache-item {
+      padding: 10px;
+      background: #f1effa;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cache-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .cache-item .cache-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cache-item .cache-label {
+      font-weight: 600;
+      font-size: 12px;
+      color: #0e1a36;
+    }
+
+    .cache-item .cache-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .cache-status.loaded {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .cache-status.not-loaded {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .cache-item .cache-time {
+      font-size: 10px;
+      color: #26348c;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+
+    .cache-item .cache-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cache-item .btn {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
     .preview-section {
       background: white;
       border-radius: 8px;
@@ -195,7 +273,7 @@
 
     .preview-content {
       padding: 12px;
-      max-height: 200px;
+      max-height: 150px;
       overflow: auto;
     }
 
@@ -290,6 +368,7 @@
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
+      z-index: 100;
     }
 
     .toast.show {
@@ -314,6 +393,7 @@
       <div class="capture-info">
         <div class="meta">
           <span id="platformBadge" class="badge">ManyChat</span>
+          <span id="workspaceBadge" class="badge workspace" style="display: none;">Workspace: --</span>
         </div>
         <div id="flowName" class="flow-name">Flow Name</div>
         <div id="flowId" class="flow-id">ID: flow_id</div>
@@ -322,10 +402,10 @@
 
       <div class="actions">
         <button id="btnCopy" class="btn btn-primary">
-          <span>📋</span> Copiar JSON
+          <span>📋</span> Copiar Flow
         </button>
         <button id="btnDownload" class="btn btn-primary">
-          <span>💾</span> Baixar JSON
+          <span>💾</span> Baixar Flow
         </button>
         <button id="btnRefresh" class="btn btn-secondary">
           <span>🔄</span> Atualizar
@@ -335,9 +415,37 @@
         </button>
       </div>
 
+      <div id="workspaceCacheSection" class="workspace-cache" style="display: none;">
+        <h4>📂 Cache do Workspace</h4>
+        
+        <div class="cache-item">
+          <div class="cache-header">
+            <span class="cache-label">Available Fields</span>
+            <span id="fieldsStatus" class="cache-status not-loaded">Não carregado</span>
+          </div>
+          <div id="fieldsTime" class="cache-time"></div>
+          <div class="cache-actions" id="fieldsActions" style="display: none;">
+            <button id="btnCopyFields" class="btn btn-primary">📋 Copiar</button>
+            <button id="btnDownloadFields" class="btn btn-primary">💾 Baixar</button>
+          </div>
+        </div>
+
+        <div class="cache-item">
+          <div class="cache-header">
+            <span class="cache-label">Tags</span>
+            <span id="tagsStatus" class="cache-status not-loaded">Não carregado</span>
+          </div>
+          <div id="tagsTime" class="cache-time"></div>
+          <div class="cache-actions" id="tagsActions" style="display: none;">
+            <button id="btnCopyTags" class="btn btn-primary">📋 Copiar</button>
+            <button id="btnDownloadTags" class="btn btn-primary">💾 Baixar</button>
+          </div>
+        </div>
+      </div>
+
       <div class="preview-section">
         <div class="preview-header">
-          <span>Preview do JSON</span>
+          <span>Preview do Flow JSON</span>
           <span id="jsonSize"></span>
         </div>
         <div id="sizeWarning" class="size-warning" style="display: none;">

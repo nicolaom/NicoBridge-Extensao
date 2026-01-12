@@ -50,3 +50,60 @@ export async function clearHistory() {
     return false;
   }
 }
+
+export async function getWorkspaceCache() {
+  try {
+    const result = await chrome.storage.local.get(STORAGE_KEYS.WORKSPACE_CACHE);
+    return result[STORAGE_KEYS.WORKSPACE_CACHE] || {};
+  } catch (error) {
+    console.error('[NicoBridge] Error getting workspace cache:', error);
+    return {};
+  }
+}
+
+export async function saveWorkspaceData(workspaceId, dataType, data) {
+  try {
+    const cache = await getWorkspaceCache();
+    
+    if (!cache[workspaceId]) {
+      cache[workspaceId] = {};
+    }
+    
+    cache[workspaceId][dataType] = {
+      capturedAt: Date.now(),
+      data
+    };
+    
+    await chrome.storage.local.set({
+      [STORAGE_KEYS.WORKSPACE_CACHE]: cache
+    });
+    
+    console.log(`[NicoBridge] Saved ${dataType} for workspace ${workspaceId}`);
+    return true;
+  } catch (error) {
+    console.error('[NicoBridge] Error saving workspace data:', error);
+    return false;
+  }
+}
+
+export async function getWorkspaceData(workspaceId) {
+  try {
+    const cache = await getWorkspaceCache();
+    return cache[workspaceId] || null;
+  } catch (error) {
+    console.error('[NicoBridge] Error getting workspace data:', error);
+    return null;
+  }
+}
+
+export async function clearWorkspaceCache() {
+  try {
+    await chrome.storage.local.set({
+      [STORAGE_KEYS.WORKSPACE_CACHE]: {}
+    });
+    return true;
+  } catch (error) {
+    console.error('[NicoBridge] Error clearing workspace cache:', error);
+    return false;
+  }
+}

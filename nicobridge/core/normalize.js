@@ -1,19 +1,26 @@
 import { VERSION } from './constants.js';
 
-export function createNormalizedCapture({ platform, host, pageUrl, requestUrl, flowId, flowName, data }) {
-  return {
+export function createNormalizedCapture({ platform, kind, host, pageUrl, requestUrl, workspaceId, flowId, flowName, data }) {
+  const capture = {
     version: VERSION,
     capturedAt: Date.now(),
     source: {
       platform,
+      kind: kind || `${platform}.flow`,
       host,
       pageUrl,
-      requestUrl
-    },
-    flow: {
-      id: flowId || 'unknown',
-      name: flowName || 'Untitled'
+      requestUrl,
+      workspaceId: workspaceId || null
     },
     data
   };
+
+  if (kind === 'manychat.flow' || !kind) {
+    capture.flow = {
+      id: flowId || 'unknown',
+      name: flowName || 'Untitled'
+    };
+  }
+
+  return capture;
 }

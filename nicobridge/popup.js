@@ -1,40 +1,40 @@
 const STORAGE_KEYS = {
   LAST_CAPTURE: 'lastCapture',
-  HISTORY: 'captureHistory'
+  HISTORY: 'captureHistory',
+  WORKSPACE_CACHE: 'manychatWorkspaceCache'
 };
 
 const MAX_PREVIEW_SIZE = 2 * 1024 * 1024;
 
 let currentCapture = null;
 let history = [];
+let workspaceCache = {};
 
-const elements = {
-  emptyState: null,
-  captureView: null,
-  platformBadge: null,
-  flowName: null,
-  flowId: null,
-  timestamp: null,
-  btnCopy: null,
-  btnDownload: null,
-  btnRefresh: null,
-  btnClear: null,
-  jsonPreview: null,
-  jsonSize: null,
-  sizeWarning: null,
-  historyList: null,
-  toast: null
-};
+const elements = {};
 
 function init() {
-  Object.keys(elements).forEach(key => {
-    elements[key] = document.getElementById(key);
+  const elementIds = [
+    'emptyState', 'captureView', 'platformBadge', 'workspaceBadge',
+    'flowName', 'flowId', 'timestamp', 'btnCopy', 'btnDownload',
+    'btnRefresh', 'btnClear', 'jsonPreview', 'jsonSize', 'sizeWarning',
+    'historyList', 'toast', 'workspaceCacheSection', 'fieldsStatus',
+    'fieldsTime', 'fieldsActions', 'tagsStatus', 'tagsTime', 'tagsActions',
+    'btnCopyFields', 'btnDownloadFields', 'btnCopyTags', 'btnDownloadTags'
+  ];
+  
+  elementIds.forEach(id => {
+    elements[id] = document.getElementById(id);
   });
 
-  elements.btnCopy.addEventListener('click', copyJson);
-  elements.btnDownload.addEventListener('click', downloadJson);
+  elements.btnCopy.addEventListener('click', copyFlowJson);
+  elements.btnDownload.addEventListener('click', downloadFlowJson);
   elements.btnRefresh.addEventListener('click', loadData);
   elements.btnClear.addEventListener('click', clearHistory);
+  
+  elements.btnCopyFields.addEventListener('click', () => copyWorkspaceData('availableFields'));
+  elements.btnDownloadFields.addEventListener('click', () => downloadWorkspaceData('availableFields'));
+  elements.btnCopyTags.addEventListener('click', () => copyWorkspaceData('tags'));
+  elements.btnDownloadTags.addEventListener('click', () => downloadWorkspaceData('tags'));
 
   loadData();
 }
@@ -43,11 +43,13 @@ async function loadData() {
   try {
     const result = await chrome.storage.local.get([
       STORAGE_KEYS.LAST_CAPTURE,
-      STORAGE_KEYS.HISTORY
+      STORAGE_KEYS.HISTORY,
+      STORAGE_KEYS.WORKSPACE_CACHE
     ]);
 
     currentCapture = result[STORAGE_KEYS.LAST_CAPTURE] || null;
     history = result[STORAGE_KEYS.HISTORY] || [];
+    workspaceCache = result[STORAGE_KEYS.WORKSPACE_CACHE] || {};
 
     render();
   } catch (error) {
@@ -67,14 +69,24 @@ function render() {
   elements.captureView.style.display = 'block';
 
   renderCapture(currentCapture);
+  renderWorkspaceCache();
   renderHistory();
 }
 
 function renderCapture(capture) {
   const platform = capture.source?.platform || 'unknown';
   const platformName = platform.charAt(0).toUpperCase() + platform.slice(1);
+  const workspaceId = capture.source?.workspaceId;
   
   elements.platformBadge.textContent = platformName;
+  
+  if (workspaceId) {
+    elements.workspaceBadge.style.display = 'inline';
+    elements.workspaceBadge.textContent = `Workspace: ${workspaceId}`;
+  } else {
+    elements.workspaceBadge.style.display = 'none';
+  }
+  
   elements.flowName.textContent = capture.flow?.name || 'Untitled';
   elements.flowId.textContent = `ID: ${capture.flow?.id || 'unknown'}`;
   
@@ -92,6 +104,42 @@ function renderCapture(capture) {
   } else {
     elements.sizeWarning.style.display = 'none';
     elements.jsonPreview.textContent = jsonStr;
+  }
+}
+
+function renderWorkspaceCache() {
+  const workspaceId = currentCapture?.source?.workspaceId;
+  
+  if (!workspaceId) {
+    elements.workspaceCacheSection.style.display = 'none';
+    return;
+  }
+
+  elements.workspaceCacheSection.style.display = 'block';
+  const wsData = workspaceCache[workspaceId] || {};
+
+  if (wsData.availableFields) {
+    elements.fieldsStatus.textContent = 'Carregado';
+    elements.fieldsStatus.className = 'cache-status loaded';
+    elements.fieldsTime.textContent = `Capturado: ${formatDate(new Date(wsData.availableFields.capturedAt))}`;
+    elements.fieldsActions.style.display = 'flex';
+  } else {
+    elements.fieldsStatus.textContent = 'Não carregado';
+    elements.fieldsStatus.className = 'cache-status not-loaded';
+    elements.fieldsTime.textContent = 'Navegue pelo ManyChat para capturar';
+    elements.fieldsActions.style.display = 'none';
+  }
+
+  if (wsData.tags) {
+    elements.tagsStatus.textContent = 'Carregado';
+    elements.tagsStatus.className = 'cache-status loaded';
+    elements.tagsTime.textContent = `Capturado: ${formatDate(new Date(wsData.tags.capturedAt))}`;
+    elements.tagsActions.style.display = 'flex';
+  } else {
+    elements.tagsStatus.textContent = 'Não carregado';
+    elements.tagsStatus.className = 'cache-status not-loaded';
+    elements.tagsTime.textContent = 'Navegue pelo ManyChat para capturar';
+    elements.tagsActions.style.display = 'none';
   }
 }
 
@@ -126,20 +174,20 @@ function renderHistory() {
   });
 }
 
-function copyJson() {
+function copyFlowJson() {
   if (!currentCapture) return;
 
   try {
     const jsonStr = JSON.stringify(currentCapture, null, 2);
     navigator.clipboard.writeText(jsonStr);
-    showToast('JSON copiado!');
+    showToast('Flow JSON copiado!');
   } catch (error) {
     console.error('[NicoBridge] Error copying:', error);
     showToast('Erro ao copiar');
   }
 }
 
-function downloadJson() {
+function downloadFlowJson() {
   if (!currentCapture) return;
 
   try {
@@ -167,18 +215,67 @@ function downloadJson() {
   }
 }
 
+function copyWorkspaceData(dataType) {
+  const workspaceId = currentCapture?.source?.workspaceId;
+  if (!workspaceId) return;
+
+  const wsData = workspaceCache[workspaceId];
+  if (!wsData || !wsData[dataType]) return;
+
+  try {
+    const jsonStr = JSON.stringify(wsData[dataType].data, null, 2);
+    navigator.clipboard.writeText(jsonStr);
+    showToast(`${dataType === 'availableFields' ? 'Available Fields' : 'Tags'} copiado!`);
+  } catch (error) {
+    console.error('[NicoBridge] Error copying:', error);
+    showToast('Erro ao copiar');
+  }
+}
+
+function downloadWorkspaceData(dataType) {
+  const workspaceId = currentCapture?.source?.workspaceId;
+  if (!workspaceId) return;
+
+  const wsData = workspaceCache[workspaceId];
+  if (!wsData || !wsData[dataType]) return;
+
+  try {
+    const jsonStr = JSON.stringify(wsData[dataType].data, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const date = new Date(wsData[dataType].capturedAt);
+    const dateStr = formatDateForFilename(date);
+    
+    const filename = `nicobridge_manychat_${dataType}_${workspaceId}_${dateStr}.json`;
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    
+    URL.revokeObjectURL(url);
+    showToast('Download iniciado!');
+  } catch (error) {
+    console.error('[NicoBridge] Error downloading:', error);
+    showToast('Erro ao baixar');
+  }
+}
+
 async function clearHistory() {
-  if (!confirm('Limpar todo o histórico de capturas?')) return;
+  if (!confirm('Limpar todo o histórico de capturas e cache de workspaces?')) return;
 
   try {
     await chrome.storage.local.set({
       [STORAGE_KEYS.LAST_CAPTURE]: null,
-      [STORAGE_KEYS.HISTORY]: []
+      [STORAGE_KEYS.HISTORY]: [],
+      [STORAGE_KEYS.WORKSPACE_CACHE]: {}
     });
     currentCapture = null;
     history = [];
+    workspaceCache = {};
     render();
-    showToast('Histórico limpo!');
+    showToast('Histórico e cache limpos!');
   } catch (error) {
     console.error('[NicoBridge] Error clearing:', error);
     showToast('Erro ao limpar');
