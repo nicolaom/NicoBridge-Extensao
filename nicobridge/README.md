@@ -90,17 +90,47 @@ Ao clicar em "Copiar Tudo" ou "Baixar Tudo", a extensao exporta um JSON unificad
 
 **Nota:** Se availableFields ou tags ainda nao foram capturados, o status sera `"missing"` e data sera `null`.
 
+### Exportacao em Massa (nicobridge.bulk.v1)
+Na secao "Exportar em Massa", voce pode selecionar varios flows para exportar em um unico JSON:
+
+```json
+{
+  "version": "nicobridge.bulk.v1",
+  "exportedAt": 1768222445000,
+  "totalFlows": 5,
+  "workspaces": {
+    "fb797887": {
+      "availableFields": { "status": "captured", "capturedAt": ..., "data": {...} },
+      "tags": { "status": "captured", "capturedAt": ..., "data": {...} }
+    }
+  },
+  "flows": [
+    {
+      "flowId": "content20260112...",
+      "flowName": "Meu Flow",
+      "capturedAt": 1768222445000,
+      "workspaceId": "fb797887",
+      "platform": "manychat",
+      "requestUrl": "https://...",
+      "data": { ... }
+    }
+  ]
+}
+```
+
 ### Armazenamento Interno
 Os dados sao armazenados separadamente no chrome.storage.local:
-- `lastCapture` / `captureHistory` - Flows capturados
+- `lastCapture` / `captureHistory` - Flows capturados (sem duplicatas por ID)
 - `manychatWorkspaceCache` - Cache de availableFields e tags por workspace
 
 ## Funcionalidades
 
 - Captura automatica de Flow JSON ao abrir flows
 - Captura automatica de Available Fields e Tags ao navegar
+- **Sem duplicatas**: Ao recapturar um flow, atualiza o existente em vez de criar novo
 - Cache por workspace para dados auxiliares
-- Historico das ultimas 10 capturas de flows
+- Historico dos ultimos 100 flows unicos
+- **Exportacao em massa**: Selecione multiplos flows para exportar em JSON unico
 - Copiar/Baixar JSON de flows, fields e tags
 - Arquitetura modular para multiplas plataformas
 

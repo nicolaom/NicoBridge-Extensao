@@ -9,6 +9,7 @@ const MAX_PREVIEW_SIZE = 2 * 1024 * 1024;
 let currentCapture = null;
 let history = [];
 let workspaceCache = {};
+let selectedFlowIds = new Set();
 
 const elements = {};
 
@@ -19,7 +20,9 @@ function init() {
     'btnRefresh', 'btnClear', 'jsonPreview', 'jsonSize', 'sizeWarning',
     'historyList', 'toast', 'workspaceCacheSection', 'fieldsStatus',
     'fieldsTime', 'fieldsActions', 'tagsStatus', 'tagsTime', 'tagsActions',
-    'btnCopyFields', 'btnDownloadFields', 'btnCopyTags', 'btnDownloadTags'
+    'btnCopyFields', 'btnDownloadFields', 'btnCopyTags', 'btnDownloadTags',
+    'bulkExportSection', 'bulkFlowList', 'selectAll', 'bulkCount',
+    'btnBulkCopy', 'btnBulkDownload'
   ];
   
   elementIds.forEach(id => {
@@ -35,6 +38,10 @@ function init() {
   elements.btnDownloadFields.addEventListener('click', () => downloadWorkspaceData('availableFields'));
   elements.btnCopyTags.addEventListener('click', () => copyWorkspaceData('tags'));
   elements.btnDownloadTags.addEventListener('click', () => downloadWorkspaceData('tags'));
+  
+  elements.selectAll.addEventListener('change', handleSelectAll);
+  elements.btnBulkCopy.addEventListener('click', bulkCopy);
+  elements.btnBulkDownload.addEventListener('click', bulkDownload);
 
   loadData();
 }
@@ -50,6 +57,8 @@ async function loadData() {
     currentCapture = result[STORAGE_KEYS.LAST_CAPTURE] || null;
     history = result[STORAGE_KEYS.HISTORY] || [];
     workspaceCache = result[STORAGE_KEYS.WORKSPACE_CACHE] || {};
+    
+    selectedFlowIds = new Set(history.filter(item => item.flow?.id).map(item => item.flow.id));
 
     render();
   } catch (error) {
@@ -59,7 +68,7 @@ async function loadData() {
 }
 
 function render() {
-  if (!currentCapture) {
+  if (!currentCapture && history.length === 0) {
     elements.emptyState.style.display = 'block';
     elements.captureView.style.display = 'none';
     return;
@@ -68,8 +77,11 @@ function render() {
   elements.emptyState.style.display = 'none';
   elements.captureView.style.display = 'block';
 
-  renderCapture(currentCapture);
-  renderWorkspaceCache();
+  if (currentCapture) {
+    renderCapture(currentCapture);
+    renderWorkspaceCache();
+  }
+  renderBulkExport();
   renderHistory();
 }
 
@@ -141,6 +153,78 @@ function renderWorkspaceCache() {
     elements.tagsTime.textContent = 'Navegue pelo ManyChat para capturar';
     elements.tagsActions.style.display = 'none';
   }
+}
+
+function renderBulkExport() {
+  if (history.length === 0) {
+    elements.bulkExportSection.style.display = 'none';
+    return;
+  }
+
+  elements.bulkExportSection.style.display = 'block';
+  elements.bulkFlowList.innerHTML = '';
+
+  history.forEach((item) => {
+    const flowId = item.flow?.id;
+    if (!flowId) return;
+
+    const div = document.createElement('div');
+    div.className = 'bulk-flow-item';
+    
+    const date = new Date(item.capturedAt);
+    const isSelected = selectedFlowIds.has(flowId);
+    
+    div.innerHTML = `
+      <input type="checkbox" data-flow-id="${flowId}" ${isSelected ? 'checked' : ''}>
+      <div class="bulk-flow-info">
+        <div class="bulk-flow-name">${item.flow?.name || 'Untitled'}</div>
+        <div class="bulk-flow-meta">
+          <span>${item.source?.platform || 'unknown'}</span>
+          <span>${formatDate(date)}</span>
+        </div>
+      </div>
+    `;
+
+    const checkbox = div.querySelector('input[type="checkbox"]');
+    checkbox.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        selectedFlowIds.add(flowId);
+      } else {
+        selectedFlowIds.delete(flowId);
+      }
+      updateBulkCount();
+      updateSelectAllState();
+    });
+
+    elements.bulkFlowList.appendChild(div);
+  });
+
+  updateBulkCount();
+  updateSelectAllState();
+}
+
+function updateBulkCount() {
+  const count = selectedFlowIds.size;
+  elements.bulkCount.textContent = `${count} selecionado${count !== 1 ? 's' : ''}`;
+}
+
+function updateSelectAllState() {
+  const totalFlows = history.filter(item => item.flow?.id).length;
+  elements.selectAll.checked = selectedFlowIds.size === totalFlows;
+  elements.selectAll.indeterminate = selectedFlowIds.size > 0 && selectedFlowIds.size < totalFlows;
+}
+
+function handleSelectAll(e) {
+  if (e.target.checked) {
+    history.forEach(item => {
+      if (item.flow?.id) {
+        selectedFlowIds.add(item.flow.id);
+      }
+    });
+  } else {
+    selectedFlowIds.clear();
+  }
+  renderBulkExport();
 }
 
 function renderHistory() {
@@ -259,6 +343,104 @@ function downloadFlowJson() {
     showToast('Download iniciado!');
   } catch (error) {
     console.error('[NicoBridge] Error downloading:', error);
+    showToast('Erro ao baixar');
+  }
+}
+
+function buildBulkBundle() {
+  const selectedFlows = history.filter(item => item.flow?.id && selectedFlowIds.has(item.flow.id));
+  
+  if (selectedFlows.length === 0) return null;
+
+  const workspaceIds = [...new Set(selectedFlows.map(f => f.source?.workspaceId).filter(Boolean))];
+  
+  const workspacesData = {};
+  workspaceIds.forEach(wsId => {
+    const wsData = workspaceCache[wsId] || {};
+    workspacesData[wsId] = {
+      availableFields: wsData.availableFields ? {
+        status: 'captured',
+        capturedAt: wsData.availableFields.capturedAt,
+        data: wsData.availableFields.data
+      } : {
+        status: 'missing',
+        capturedAt: null,
+        data: null
+      },
+      tags: wsData.tags ? {
+        status: 'captured',
+        capturedAt: wsData.tags.capturedAt,
+        data: wsData.tags.data
+      } : {
+        status: 'missing',
+        capturedAt: null,
+        data: null
+      }
+    };
+  });
+
+  const bundle = {
+    version: 'nicobridge.bulk.v1',
+    exportedAt: Date.now(),
+    totalFlows: selectedFlows.length,
+    workspaces: workspacesData,
+    flows: selectedFlows.map(item => ({
+      flowId: item.flow?.id || null,
+      flowName: item.flow?.name || null,
+      capturedAt: item.capturedAt,
+      workspaceId: item.source?.workspaceId || null,
+      platform: item.source?.platform || 'unknown',
+      requestUrl: item.source?.requestUrl || null,
+      data: item.data
+    }))
+  };
+
+  return bundle;
+}
+
+function bulkCopy() {
+  if (selectedFlowIds.size === 0) {
+    showToast('Selecione pelo menos um flow');
+    return;
+  }
+
+  try {
+    const bundle = buildBulkBundle();
+    const jsonStr = JSON.stringify(bundle, null, 2);
+    navigator.clipboard.writeText(jsonStr);
+    showToast(`${selectedFlowIds.size} flow(s) copiado(s)!`);
+  } catch (error) {
+    console.error('[NicoBridge] Error copying bulk:', error);
+    showToast('Erro ao copiar');
+  }
+}
+
+function bulkDownload() {
+  if (selectedFlowIds.size === 0) {
+    showToast('Selecione pelo menos um flow');
+    return;
+  }
+
+  try {
+    const bundle = buildBulkBundle();
+    const jsonStr = JSON.stringify(bundle, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const date = new Date();
+    const dateStr = formatDateForFilename(date);
+    
+    const filename = `nicobridge_bulk_${selectedFlowIds.size}flows_${dateStr}.json`;
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    
+    URL.revokeObjectURL(url);
+    showToast('Download iniciado!');
+  } catch (error) {
+    console.error('[NicoBridge] Error downloading bulk:', error);
     showToast('Erro ao baixar');
   }
 }

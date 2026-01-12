@@ -374,6 +374,112 @@
     .toast.show {
       opacity: 1;
     }
+
+    .bulk-export-section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+    }
+
+    .bulk-export-section h3 {
+      font-size: 14px;
+      margin-bottom: 12px;
+      color: #0e1a36;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bulk-export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .bulk-select-all {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #26348c;
+      cursor: pointer;
+    }
+
+    .bulk-select-all input {
+      width: 16px;
+      height: 16px;
+      accent-color: #3a81f5;
+    }
+
+    .bulk-count {
+      font-size: 12px;
+      color: #26348c;
+      background: #f1effa;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .bulk-flow-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #e8e6f0;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bulk-flow-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1effa;
+      transition: background 0.2s;
+    }
+
+    .bulk-flow-item:last-child {
+      border-bottom: none;
+    }
+
+    .bulk-flow-item:hover {
+      background: #f8f7fc;
+    }
+
+    .bulk-flow-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #3a81f5;
+      flex-shrink: 0;
+    }
+
+    .bulk-flow-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bulk-flow-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #0e1a36;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bulk-flow-meta {
+      font-size: 11px;
+      color: #26348c;
+      opacity: 0.7;
+      display: flex;
+      gap: 8px;
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -456,8 +562,30 @@
         </div>
       </div>
 
+      <div id="bulkExportSection" class="bulk-export-section">
+        <div class="bulk-export-header">
+          <h3>📦 Exportar em Massa</h3>
+          <span id="bulkCount" class="bulk-count">0 selecionados</span>
+        </div>
+        <div class="bulk-export-header">
+          <label class="bulk-select-all">
+            <input type="checkbox" id="selectAll" checked>
+            <span>Selecionar todos</span>
+          </label>
+        </div>
+        <div id="bulkFlowList" class="bulk-flow-list"></div>
+        <div class="bulk-actions">
+          <button id="btnBulkCopy" class="btn btn-primary">
+            <span>📋</span> Copiar Selecionados
+          </button>
+          <button id="btnBulkDownload" class="btn btn-primary">
+            <span>💾</span> Baixar Selecionados
+          </button>
+        </div>
+      </div>
+
       <div class="history-section">
-        <h3>Histórico (últimos 10)</h3>
+        <h3>Visualizar Flow Individual</h3>
         <div id="historyList" class="history-list"></div>
       </div>
     </div>

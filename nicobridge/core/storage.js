@@ -23,14 +23,28 @@ export async function getHistory() {
 export async function saveCapture(capture) {
   try {
     const history = await getHistory();
+    const flowId = capture.flow?.id;
+    
+    const existingIndex = flowId 
+      ? history.findIndex(item => item.flow?.id === flowId)
+      : -1;
+    
+    if (existingIndex >= 0) {
+      history.splice(existingIndex, 1);
+    }
+    
     history.unshift(capture);
+    
     if (history.length > MAX_HISTORY_SIZE) {
       history.pop();
     }
+    
     await chrome.storage.local.set({
       [STORAGE_KEYS.LAST_CAPTURE]: capture,
       [STORAGE_KEYS.HISTORY]: history
     });
+    
+    console.log(`[NicoBridge] Saved flow ${flowId || 'unknown'}${existingIndex >= 0 ? ' (updated existing)' : ''}`);
     return true;
   } catch (error) {
     console.error('[NicoBridge] Error saving capture:', error);

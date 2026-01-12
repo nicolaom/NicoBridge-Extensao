@@ -45,8 +45,11 @@ nicobridge/
 
 ## Key Features
 - Intercepts fetch/XHR to capture workflow JSON
-- Stores last capture + history (up to 10) in chrome.storage.local
+- **No duplicates**: Same flowId updates existing entry instead of creating new
+- Stores up to 100 unique flows in chrome.storage.local
 - Workspace cache for availableFields and tags data
+- **Bulk Export**: Select multiple flows via checkboxes, export as single JSON
+- Unified bundle export (flow + availableFields + tags)
 - Popup with preview, copy, download, and history
 - All data processed locally - no external servers
 
