@@ -33,9 +33,20 @@ nicobridge/
 - **Adapters**: Modular adapters per platform (ManyChat implemented)
 - **Normalized Format**: All captures saved in standardized format (nicobridge.capture.v1)
 
+## ManyChat Endpoints Captured
+1. **Flow** - `/flow/getFlowData` - Main flow JSON
+2. **Available Fields** - `/subscribers/availableFields` - Subscriber fields
+3. **Tags** - `/tags/list` - Workspace tags
+
+## Storage Structure
+- `lastCapture` - Last captured flow
+- `captureHistory` - Array of last 10 flow captures
+- `manychatWorkspaceCache` - Cache per workspace with availableFields and tags
+
 ## Key Features
 - Intercepts fetch/XHR to capture workflow JSON
 - Stores last capture + history (up to 10) in chrome.storage.local
+- Workspace cache for availableFields and tags data
 - Popup with preview, copy, download, and history
 - All data processed locally - no external servers
 
@@ -46,4 +57,10 @@ nicobridge/
 4. Click NicoBridge icon to view/export captured JSON
 
 ## Adding New Adapters
-Create new adapter in `adapters/` with: id, name, matches, isFlowPage, isTargetRequest, parseCapture
+Create new adapter in `adapters/` with: id, name, matches, isFlowPage, isTargetRequest, classifyRequest, extractWorkspaceId, parseCapture
+
+## Color Palette
+- Primary Dark: #0e1a36
+- Primary Accent: #3a81f5
+- Light Background: #f1effa
+- Secondary: #26348c
