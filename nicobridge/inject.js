@@ -19,7 +19,8 @@
     try {
       return url.includes('/flow/getFlowData') ||
              url.includes('/subscribers/availableFields') ||
-             url.includes('/tags/list');
+             url.includes('/tags/list') ||
+             url.includes('/api/v1/blocks/flow/');
     } catch {
       return false;
     }
@@ -73,5 +74,5 @@
     return originalXHRSend.apply(this, args);
   };
 
-  console.log('[NicoBridge] Inject script loaded (v2 - with availableFields & tags)');
+  console.log('[NicoBridge] Inject script loaded (v3 - ManyChat + BotConversa)');
 })();

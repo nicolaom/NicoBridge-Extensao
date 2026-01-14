@@ -90,19 +90,26 @@ function renderStatus() {
   elements.flowsStatusIcon.className = 'status-icon ' + (flowCount > 0 ? 'ok' : 'pending');
   elements.flowsStatusIcon.textContent = flowCount > 0 ? '✓' : '!';
 
+  const platforms = [...new Set(history.map(f => f.source?.platform).filter(Boolean))];
+  const hasBotConversa = platforms.includes('botconversa');
+  const hasManyChat = platforms.includes('manychat');
+
   const workspaceIds = [...new Set(history.map(f => f.source?.workspaceId).filter(Boolean))];
-  const currentWsId = workspaceIds[0];
+  const manychatWsIds = history
+    .filter(f => f.source?.platform === 'manychat' && f.source?.workspaceId)
+    .map(f => f.source.workspaceId);
+  const currentWsId = manychatWsIds[0];
   const wsData = currentWsId ? (workspaceCache[currentWsId] || {}) : {};
 
   const hasFields = !!wsData.availableFields;
-  elements.fieldsStatusIcon.className = 'status-icon ' + (hasFields ? 'ok' : 'pending');
-  elements.fieldsStatusIcon.textContent = hasFields ? '✓' : '!';
-  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : 'Navegue pelo ManyChat';
+  elements.fieldsStatusIcon.className = 'status-icon ' + (hasFields ? 'ok' : (hasBotConversa && !hasManyChat ? 'na' : 'pending'));
+  elements.fieldsStatusIcon.textContent = hasFields ? '✓' : (hasBotConversa && !hasManyChat ? '-' : '!');
+  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : (hasBotConversa && !hasManyChat ? 'N/A (BotConversa)' : 'Navegue pelo ManyChat');
 
   const hasTags = !!wsData.tags;
-  elements.tagsStatusIcon.className = 'status-icon ' + (hasTags ? 'ok' : 'pending');
-  elements.tagsStatusIcon.textContent = hasTags ? '✓' : '!';
-  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : 'Navegue pelo ManyChat';
+  elements.tagsStatusIcon.className = 'status-icon ' + (hasTags ? 'ok' : (hasBotConversa && !hasManyChat ? 'na' : 'pending'));
+  elements.tagsStatusIcon.textContent = hasTags ? '✓' : (hasBotConversa && !hasManyChat ? '-' : '!');
+  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (hasBotConversa && !hasManyChat ? 'N/A (BotConversa)' : 'Navegue pelo ManyChat');
 }
 
 function renderSingleFlowSelect() {
