@@ -1,166 +1,212 @@
 # NicoBridge
 
-Extensao Chrome (Manifest V3) para capturar e exportar JSON de fluxos/workflows de ferramentas como ManyChat e BotConversa.
+Extensão Chrome (Manifest V3) para exportação, backup e migração de fluxos de automação a partir de plataformas de chatbot e marketing automation.
+
+O NicoBridge observa dados que o navegador do usuário já recebe das plataformas suportadas, normaliza esses dados em um formato unificado e os armazena localmente para exportação. **Nenhum dado é enviado para servidores externos** — todo o processamento acontece inteiramente no navegador do usuário.
+
+---
 
 ## Plataformas Suportadas
 
-| Plataforma | Host | Endpoints |
-|------------|------|-----------|
-| ManyChat | app.manychat.com | Flow, Fields, Tags |
-| BotConversa | app.botconversa.com.br | Flow |
+| Plataforma | Dados Capturados |
+|------------|------------------|
+| **ManyChat** | Flows, Available Fields, Tags |
+| **BotConversa** | Flows |
 
-## Arquitetura
+A arquitetura do NicoBridge é baseada em **adaptadores modulares**. Novas plataformas podem ser adicionadas criando um novo adaptador na pasta `adapters/`.
 
-```
-nicobridge/
-├── manifest.json          # Configuracao do Manifest V3
-├── background.js          # Service worker (processa capturas)
-├── content.js             # Injeta script na pagina
-├── inject.js              # Intercepta fetch/XHR
-├── popup.html             # Interface do popup
-├── popup.js               # Logica do popup
-├── adapters/
-│   ├── index.js           # Registro de adaptadores
-│   ├── manychat.js        # Adaptador ManyChat
-│   └── botconversa.js     # Adaptador BotConversa
-├── core/
-│   ├── constants.js       # Constantes globais
-│   ├── normalize.js       # Normalizacao de capturas
-│   ├── router.js          # Roteamento de adaptadores
-│   └── storage.js         # Gerenciamento de storage
-├── icons/
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── README.md
-```
+---
 
-## Como Instalar
+## Como Funciona
 
-1. Abra o Chrome e navegue para `chrome://extensions`
-2. Ative o **Modo do desenvolvedor** (canto superior direito)
-3. Clique em **Carregar sem compactacao**
-4. Selecione a pasta `nicobridge`
+O NicoBridge utiliza uma arquitetura de três camadas para capturar dados:
 
-## Como Testar
+1. **Inject Script** (`inject.js`): Injeta um script no contexto da página que observa respostas HTTP de chamadas `fetch` e `XMLHttpRequest`.
 
-### ManyChat
-1. Apos instalar, abra o [ManyChat](https://app.manychat.com)
-2. Faca login no seu workspace
-3. Abra qualquer flow no editor
-4. Clique no icone da extensao NicoBridge
-5. O JSON do flow deve aparecer no popup!
+2. **Content Script** (`content.js`): Recebe os dados observados pelo inject script e os encaminha para o service worker.
 
-### BotConversa
-1. Apos instalar, abra o [BotConversa](https://app.botconversa.com.br)
-2. Faca login no seu bot
-3. Abra qualquer fluxo no editor
-4. Clique no icone da extensao NicoBridge
-5. O JSON do flow deve aparecer no popup!
+3. **Background Script** (`background.js`): Processa as capturas, identifica a plataforma através de adaptadores, normaliza os dados e os armazena localmente.
 
-## Endpoints Capturados
+### O que a extensão faz:
+- Observa respostas HTTP que o navegador já recebe das plataformas
+- Identifica endpoints específicos de cada plataforma
+- Normaliza os JSONs em um formato padronizado
+- Armazena os dados localmente no navegador
+
+### O que a extensão NÃO faz:
+- Não cria requests próprias para as plataformas
+- Não acessa cookies ou tokens de autenticação
+- Não manipula sessões ou credenciais
+- Não envia dados para servidores externos
+
+---
+
+## Instalação (Modo Desenvolvedor)
+
+A extensão não está publicada na Chrome Web Store. Para instalar manualmente:
+
+1. **Clone ou baixe** o repositório do projeto
+2. Abra o Chrome e navegue para `chrome://extensions`
+3. Ative o **Modo do desenvolvedor** (toggle no canto superior direito)
+4. Clique em **Carregar sem compactação**
+5. Selecione a pasta `nicobridge` do projeto
+
+A extensão aparecerá na barra de extensões do Chrome.
+
+---
+
+## Como Usar
 
 ### ManyChat
 
-A extensao captura automaticamente os seguintes endpoints:
-
-| Tipo | Endpoint | Descricao |
-|------|----------|-----------|
-| Flow | `/flow/getFlowData` | JSON completo do fluxo |
-| Available Fields | `/subscribers/availableFields` | Campos disponiveis para subscribers |
-| Tags | `/tags/list` | Lista de tags do workspace |
+1. Acesse [https://app.manychat.com](https://app.manychat.com)
+2. Faça login e entre no workspace desejado
+3. Abra um **flow no editor** (isso dispara a captura do flow via `/flow/getFlowData`)
+4. Para capturar **tags e campos disponíveis**:
+   - Abra qualquer ação ou condição no flow que carregue esses dados
+   - A extensão capturará automaticamente via `/tags/list` e `/subscribers/availableFields`
+5. Clique no ícone do **NicoBridge** na barra de extensões
+6. Visualize e exporte os JSONs capturados
 
 ### BotConversa
 
-| Tipo | Endpoint | Descricao |
-|------|----------|-----------|
-| Flow | `/api/v1/blocks/flow/<flow_id>/` | JSON completo do fluxo |
+1. Acesse [https://app.botconversa.com.br](https://app.botconversa.com.br)
+2. Faça login e selecione seu bot
+3. Abra qualquer **fluxo no editor**
+4. Aguarde o carregamento completo do flow
+5. Clique no ícone do **NicoBridge** na barra de extensões
+6. Visualize e exporte o JSON capturado
 
-## Formato de Exportacao
+---
 
-### Bundle Unificado (nicobridge.bundle.v1)
-Ao clicar em "Copiar Tudo" ou "Baixar Tudo", a extensao exporta um JSON unificado contendo flow + availableFields + tags:
+## O Que É Exportado
+
+### ManyChat
+
+| Tipo de Dado | Endpoint | Descrição |
+|--------------|----------|-----------|
+| Flow | `/flow/getFlowData` | JSON completo do fluxo de automação |
+| Available Fields | `/subscribers/availableFields` | Campos customizados e de sistema disponíveis para subscribers |
+| Tags | `/tags/list` | Lista de tags configuradas no workspace |
+
+### BotConversa
+
+| Tipo de Dado | Endpoint | Descrição |
+|--------------|----------|-----------|
+| Flow | `/api/v1/blocks/flow/:flow_id/` | JSON completo do fluxo de automação |
+
+### Formato Normalizado
+
+Todos os dados são salvos no formato **NicoBridge Capture v1**, que padroniza as capturas independentemente da plataforma de origem:
 
 ```json
 {
-  "version": "nicobridge.bundle.v1",
-  "exportedAt": 1768222445000,
-  "workspace": {
-    "id": "fb797887",
-    "platform": "manychat"
+  "version": "nicobridge.capture.v1",
+  "capturedAt": 1768409735000,
+  "source": {
+    "platform": "manychat",
+    "kind": "manychat.flow",
+    "host": "app.manychat.com",
+    "pageUrl": "https://...",
+    "requestUrl": "https://...",
+    "workspaceId": "abc123"
   },
-  "captures": {
-    "flow": {
-      "status": "captured",
-      "capturedAt": 1768222445000,
-      "flowId": "content20260112...",
-      "flowName": "Meu Flow",
-      "requestUrl": "https://...",
-      "data": { ... }
-    },
-    "availableFields": {
-      "status": "captured",
-      "capturedAt": 1768222445000,
-      "data": { ... }
-    },
-    "tags": {
-      "status": "captured",
-      "capturedAt": 1768222445000,
-      "data": { ... }
-    }
-  }
+  "flow": {
+    "id": "content20260114...",
+    "name": "Meu Flow"
+  },
+  "data": { ... }
 }
 ```
 
-**Nota:** Se availableFields ou tags ainda nao foram capturados, o status sera `"missing"` e data sera `null`.
+### Exportação em Massa
 
-### Exportacao em Massa (nicobridge.bulk.v1)
-Na secao "Exportar em Massa", voce pode selecionar varios flows para exportar em um unico JSON:
+A extensão permite selecionar múltiplos flows para exportar em um único arquivo JSON no formato **nicobridge.bulk.v1**:
 
 ```json
 {
   "version": "nicobridge.bulk.v1",
-  "exportedAt": 1768222445000,
+  "exportedAt": 1768409735000,
   "totalFlows": 5,
   "workspaces": {
-    "fb797887": {
-      "availableFields": { "status": "captured", "capturedAt": ..., "data": {...} },
-      "tags": { "status": "captured", "capturedAt": ..., "data": {...} }
+    "abc123": {
+      "availableFields": { "status": "captured", "data": {...} },
+      "tags": { "status": "captured", "data": {...} }
     }
   },
   "flows": [
     {
-      "flowId": "content20260112...",
+      "flowId": "...",
       "flowName": "Meu Flow",
-      "capturedAt": 1768222445000,
-      "workspaceId": "fb797887",
       "platform": "manychat",
-      "requestUrl": "https://...",
       "data": { ... }
     }
   ]
 }
 ```
 
-### Armazenamento Interno
-Os dados sao armazenados separadamente no chrome.storage.local:
-- `lastCapture` / `captureHistory` - Flows capturados (sem duplicatas por ID)
-- `manychatWorkspaceCache` - Cache de availableFields e tags por workspace
+---
 
-## Funcionalidades
+## Limitações Conhecidas
 
-- Captura automatica de Flow JSON ao abrir flows
-- Captura automatica de Available Fields e Tags ao navegar
-- **Sem duplicatas**: Ao recapturar um flow, atualiza o existente em vez de criar novo
-- Cache por workspace para dados auxiliares
-- Historico dos ultimos 100 flows unicos
-- **Exportacao em massa**: Selecione multiplos flows para exportar em JSON unico
-- Copiar/Baixar JSON de flows, fields e tags
-- Arquitetura modular para multiplas plataformas
+- A extensão depende da **interface web** das plataformas. Mudanças internas nas plataformas (endpoints, estrutura de dados, autenticação) podem interromper as capturas.
+- Nem todos os recursos, metadados ou configurações podem estar presentes nos JSONs retornados pelas APIs das plataformas.
+- A extensão **não garante compatibilidade futura** com versões das plataformas. Atualizações podem ser necessárias periodicamente.
+- A importação de flows exportados de volta para as plataformas **não é suportada** pelo NicoBridge — a extensão é apenas para exportação/backup.
+- O histórico local armazena no máximo **100 flows únicos** (sem duplicatas por ID).
 
-## Como Adicionar Novo Adaptador
+---
 
-1. Crie um arquivo em `adapters/novoservico.js`:
+## Responsabilidade e Uso Adequado
+
+O NicoBridge foi desenvolvido para permitir que usuários façam **backup, exportação e migração** de seus próprios dados de automação.
+
+### Ao utilizar esta extensão, você concorda que:
+
+- Utilizará a extensão **apenas em contas e dados aos quais possui acesso legítimo**.
+- É de **sua responsabilidade** verificar e cumprir os termos de uso das plataformas integradas (ManyChat, BotConversa, etc.).
+- Os dados exportados são de **sua propriedade e responsabilidade** — você é responsável pelo uso, armazenamento e compartilhamento desses dados.
+
+### O NicoBridge:
+
+- **Não se responsabiliza** pelo uso indevido da extensão ou dos dados exportados.
+- **Não se responsabiliza** por violações de termos de uso de terceiros.
+- **Não oferece garantias** sobre a integridade, completude ou compatibilidade dos dados exportados.
+
+---
+
+## Privacidade
+
+O NicoBridge foi projetado com foco em privacidade:
+
+- **Nenhum dado é enviado para servidores externos.** Todo o processamento acontece localmente no navegador.
+- **Nenhum dado é compartilhado** com terceiros.
+- **Nenhum dado é coletado** para fins de analytics, telemetria ou qualquer outro propósito.
+- **Todos os dados permanecem exclusivamente no navegador do usuário**, armazenados via `chrome.storage.local`.
+
+A extensão não possui backend, servidores ou qualquer infraestrutura externa.
+
+---
+
+## Licença e Aviso Legal
+
+Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo LICENSE para mais detalhes.
+
+### Aviso Legal
+
+- Este projeto **não é afiliado, endossado, patrocinado ou mantido** por ManyChat, BotConversa ou qualquer outra plataforma mencionada.
+- Todas as marcas, nomes e logos mencionados pertencem aos seus respectivos proprietários.
+- O uso das APIs e interfaces das plataformas é feito de forma observacional, sem engenharia reversa ou violação de proteções técnicas.
+
+---
+
+## Contribuições
+
+### Como Adicionar um Novo Adaptador
+
+Para adicionar suporte a uma nova plataforma:
+
+1. **Crie o adaptador** em `adapters/novoservico.js`:
 
 ```javascript
 const NovoServicoAdapter = {
@@ -182,8 +228,8 @@ const NovoServicoAdapter = {
   },
 
   extractWorkspaceId(pageUrl) {
-    // Extrair workspace ID do path
-    return null;
+    const match = pageUrl.match(/\/workspace\/(\w+)/);
+    return match ? match[1] : null;
   },
 
   parseCapture({ pageUrl, requestUrl, payload }) {
@@ -202,41 +248,66 @@ const NovoServicoAdapter = {
 export default NovoServicoAdapter;
 ```
 
-2. Registre em `adapters/index.js`:
+2. **Registre o adaptador** em `adapters/index.js`:
 
 ```javascript
 import ManyChatAdapter from './manychat.js';
+import BotConversaAdapter from './botconversa.js';
 import NovoServicoAdapter from './novoservico.js';
 
 const adapters = [
   ManyChatAdapter,
+  BotConversaAdapter,
   NovoServicoAdapter
 ];
 
 export default adapters;
 ```
 
-3. Adicione o host em `manifest.json`:
+3. **Adicione permissões** em `manifest.json`:
 
 ```json
 {
   "host_permissions": [
     "https://app.manychat.com/*",
+    "https://app.botconversa.com.br/*",
+    "https://backend.botconversa.com.br/*",
     "https://app.novoservico.com/*"
   ]
 }
 ```
 
-4. Recarregue a extensao no Chrome
+4. **Atualize o normalize.js** para reconhecer o novo `kind` (se necessário).
 
-## Seguranca
+5. **Recarregue a extensão** em `chrome://extensions`.
 
-- Todos os dados sao processados localmente
-- Nenhuma informacao e enviada para servidores externos
-- A extensao apenas observa respostas que o navegador ja recebe
-- Nao le cookies nem replica requests
-- Permissoes minimas necessarias
+### Estrutura de Arquivos
 
-## Licenca
+```
+nicobridge/
+├── manifest.json          # Configuração Manifest V3
+├── background.js          # Service worker
+├── content.js             # Content script
+├── inject.js              # Script injetado na página
+├── popup.html             # Interface do popup
+├── popup.js               # Lógica do popup
+├── adapters/
+│   ├── index.js           # Registro de adaptadores
+│   ├── manychat.js        # Adaptador ManyChat
+│   └── botconversa.js     # Adaptador BotConversa
+├── core/
+│   ├── constants.js       # Constantes globais
+│   ├── normalize.js       # Normalização de capturas
+│   ├── router.js          # Roteamento de adaptadores
+│   └── storage.js         # Gerenciamento de storage
+└── icons/
+    ├── icon16.png
+    ├── icon48.png
+    └── icon128.png
+```
 
-MIT
+---
+
+## Suporte
+
+Este é um projeto open source mantido pela comunidade. Para reportar problemas ou sugerir melhorias, utilize o sistema de issues do repositório.

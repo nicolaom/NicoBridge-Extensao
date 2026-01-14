@@ -1,14 +1,14 @@
 # NicoBridge - Chrome Extension
 
 ## Overview
-NicoBridge is a Chrome extension (Manifest V3) that captures and exports JSON from workflows when users open/edit flows in supported tools like ManyChat and BotConversa.
+NicoBridge is a Chrome extension (Manifest V3) for exporting, backing up, and migrating automation flows from chatbot and marketing automation platforms. It observes HTTP responses the browser already receives, normalizes data into a unified format, and stores everything locally. No data is sent to external servers.
 
 ## Project Structure
 ```
 nicobridge/
 ├── manifest.json          # Chrome extension manifest v3
 ├── background.js          # Service worker (processes captures)
-├── content.js             # Content script (injects into pages)
+├── content.js             # Content script (bridges inject to background)
 ├── inject.js              # Intercepts fetch/XHR in page context
 ├── popup.html             # Extension popup UI
 ├── popup.js               # Popup logic
@@ -26,52 +26,63 @@ nicobridge/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
-└── README.md
+└── README.md              # Full documentation with usage, privacy, legal info
 ```
 
 ## Architecture
-- **Core**: Platform-agnostic engine for intercepting requests and storing captures
-- **Adapters**: Modular adapters per platform (ManyChat implemented)
-- **Normalized Format**: All captures saved in standardized format (nicobridge.capture.v1)
+- **Inject Script**: Observes HTTP responses (fetch/XHR) in page context
+- **Content Script**: Bridges injected script to background service worker
+- **Background Script**: Processes captures via adapters, normalizes, stores locally
+- **Adapters**: Modular platform-specific logic (ManyChat, BotConversa)
+- **Normalized Format**: All captures saved as nicobridge.capture.v1
 
 ## Platforms Supported
-- **ManyChat** (app.manychat.com) - Flow, Fields, Tags
-- **BotConversa** (app.botconversa.com.br) - Flow
+| Platform | Host | Data Captured |
+|----------|------|---------------|
+| ManyChat | app.manychat.com | Flow, Fields, Tags |
+| BotConversa | app.botconversa.com.br | Flow |
 
-## ManyChat Endpoints Captured
-1. **Flow** - `/flow/getFlowData` - Main flow JSON
-2. **Available Fields** - `/subscribers/availableFields` - Subscriber fields
-3. **Tags** - `/tags/list` - Workspace tags
+## Endpoints Captured
+### ManyChat
+- `/flow/getFlowData` - Main flow JSON
+- `/subscribers/availableFields` - Subscriber fields
+- `/tags/list` - Workspace tags
 
-## BotConversa Endpoints Captured
-1. **Flow** - `/api/v1/blocks/flow/<flow_id>/` - Main flow JSON
+### BotConversa
+- `/api/v1/blocks/flow/<flow_id>/` - Main flow JSON
 
 ## Storage Structure
 - `lastCapture` - Last captured flow
-- `captureHistory` - Array of up to 100 unique flows (no duplicates by flowId)
-- `manychatWorkspaceCache` - Cache per workspace with availableFields and tags
+- `captureHistory` - Up to 100 unique flows (deduped by flowId)
+- `manychatWorkspaceCache` - Cache per workspace (availableFields, tags)
 
 ## Key Features
-- Intercepts fetch/XHR to capture workflow JSON
-- **No duplicates**: Same flowId updates existing entry instead of creating new
-- Stores up to 100 unique flows in chrome.storage.local
-- Workspace cache for availableFields and tags data
-- **Bulk Export**: Select multiple flows via checkboxes, export as single JSON
-- Unified bundle export (flow + availableFields + tags)
-- Popup with preview, copy, download, and history
-- All data processed locally - no external servers
+- Automatic capture when flows are opened
+- Deduplication by flow ID (updates existing instead of duplicating)
+- Workspace cache for auxiliary data
+- Export modes: single flow bundle or bulk multi-flow export
+- nicobridge.bundle.v1 and nicobridge.bulk.v1 export formats
+- 100% local processing - no external servers
 
-## How to Use
-1. Download the `nicobridge/` folder
-2. Load in Chrome via chrome://extensions (Developer mode)
-3. Open ManyChat and edit a flow
-4. Click NicoBridge icon to view/export captured JSON
+## Privacy & Security
+- No data sent externally
+- No cookies accessed
+- No authentication manipulated
+- Observes only responses browser already receives
 
 ## Adding New Adapters
-Create new adapter in `adapters/` with: id, name, matches, isFlowPage, isTargetRequest, classifyRequest, extractWorkspaceId, parseCapture
+1. Create adapter in `adapters/newplatform.js` with: id, name, matches, isFlowPage, isTargetRequest, classifyRequest, extractWorkspaceId, parseCapture
+2. Register in `adapters/index.js`
+3. Add host to manifest.json host_permissions
+4. Update normalize.js if new kind needed
 
 ## Color Palette
 - Primary Dark: #0e1a36
 - Primary Accent: #3a81f5
 - Light Background: #f1effa
 - Secondary: #26348c
+
+## Legal
+- Not affiliated with ManyChat or BotConversa
+- MIT License
+- See README.md for full terms and disclaimers
