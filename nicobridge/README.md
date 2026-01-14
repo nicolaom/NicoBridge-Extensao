@@ -1,6 +1,13 @@
 # NicoBridge
 
-Extensao Chrome (Manifest V3) para capturar e exportar JSON de fluxos/workflows de ferramentas como ManyChat.
+Extensao Chrome (Manifest V3) para capturar e exportar JSON de fluxos/workflows de ferramentas como ManyChat e BotConversa.
+
+## Plataformas Suportadas
+
+| Plataforma | Host | Endpoints |
+|------------|------|-----------|
+| ManyChat | app.manychat.com | Flow, Fields, Tags |
+| BotConversa | app.botconversa.com.br | Flow |
 
 ## Arquitetura
 
@@ -14,7 +21,8 @@ nicobridge/
 ├── popup.js               # Logica do popup
 ├── adapters/
 │   ├── index.js           # Registro de adaptadores
-│   └── manychat.js        # Adaptador ManyChat
+│   ├── manychat.js        # Adaptador ManyChat
+│   └── botconversa.js     # Adaptador BotConversa
 ├── core/
 │   ├── constants.js       # Constantes globais
 │   ├── normalize.js       # Normalizacao de capturas
@@ -36,13 +44,23 @@ nicobridge/
 
 ## Como Testar
 
+### ManyChat
 1. Apos instalar, abra o [ManyChat](https://app.manychat.com)
 2. Faca login no seu workspace
 3. Abra qualquer flow no editor
 4. Clique no icone da extensao NicoBridge
 5. O JSON do flow deve aparecer no popup!
 
-## Endpoints Capturados (ManyChat)
+### BotConversa
+1. Apos instalar, abra o [BotConversa](https://app.botconversa.com.br)
+2. Faca login no seu bot
+3. Abra qualquer fluxo no editor
+4. Clique no icone da extensao NicoBridge
+5. O JSON do flow deve aparecer no popup!
+
+## Endpoints Capturados
+
+### ManyChat
 
 A extensao captura automaticamente os seguintes endpoints:
 
@@ -51,6 +69,12 @@ A extensao captura automaticamente os seguintes endpoints:
 | Flow | `/flow/getFlowData` | JSON completo do fluxo |
 | Available Fields | `/subscribers/availableFields` | Campos disponiveis para subscribers |
 | Tags | `/tags/list` | Lista de tags do workspace |
+
+### BotConversa
+
+| Tipo | Endpoint | Descricao |
+|------|----------|-----------|
+| Flow | `/api/v1/blocks/flow/<flow_id>/` | JSON completo do fluxo |
 
 ## Formato de Exportacao
 

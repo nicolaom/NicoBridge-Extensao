@@ -1,0 +1,69 @@
+Vamos manter exatamente a mesma estrutura base do NicoBridge já existente (Manifest V3, inject.js interceptando fetch/XHR no contexto da página, content.js repassando por postMessage, background.js normalizando e salvando no chrome.storage.local, popup com histórico e export). Agora adicione suporte para uma nova plataforma: BotConversa.
+
+Novo adaptador: BotConversa
+- Criar adapters/botconversa.js e registrar no adapters/index.js.
+- Host do app: https://app.botconversa.com.br/*
+- Host do backend (onde vem o JSON): https://backend.botconversa.com.br/*
+
+Endpoint principal a capturar (flow JSON)
+- GET https://backend.botconversa.com.br/api/v1/blocks/flow/<flow_id>/?bot_id=<bot_id>
+- Identificar por pathname contendo: /api/v1/blocks/flow/
+- A extensão NÃO deve ler nem armazenar o token bearer separadamente, apenas observar o JSON da response que o navegador já recebeu.
+
+Detecção e classificação
+- No adaptador BotConversa, implementar:
+  - matches: ["app.botconversa.com.br", "backend.botconversa.com.br"]
+  - isFlowPage(pageUrl): true quando o usuário estiver no app botconversa (hostname app.botconversa.com.br), heurística simples ok.
+  - isTargetRequest(requestUrl, method, headers): true quando requestUrl hostname for backend.botconversa.com.br e pathname iniciar com /api/v1/blocks/flow/
+  - classifyRequest(requestUrl): retornar "flow" quando bater no endpoint acima.
+
+Normalização (NicoBridge Capture v1, manter padrão)
+- parseCapture({ pageUrl, requestUrl, payload }) deve retornar:
+  - platform: "botconversa"
+  - kind: "botconversa.flow"
+  - workspaceId: usar bot_id (extrair do query string bot_id do requestUrl)
+  - flowId: extrair do pathname /api/v1/blocks/flow/<flow_id>/
+  - flowName: payload.flow_name (fallback: "Untitled")
+  - data: payload original
+- O objeto final salvo deve seguir o mesmo envelope:
+{
+  "version": "nicobridge.capture.v1",
+  "capturedAt": <ms>,
+  "source": {
+    "platform": "botconversa",
+    "host": "backend.botconversa.com.br",
+    "pageUrl": "<pageUrl>",
+    "requestUrl": "<requestUrl>"
+  },
+  "flow": {
+    "id": "<flowId>",
+    "name": "<flowName>"
+  },
+  "workspace": {
+    "id": "<bot_id>"
+  },
+  "data": { ...payloadOriginal... }
+}
+
+Persistência
+- Capturas BotConversa (kind=botconversa.flow) devem ir para o mesmo last/history já usado para flows, junto com ManyChat.
+- O histórico deve guardar também platform, workspaceId e flowId.
+
+Popup (manter base, só estender)
+- O popup deve conseguir exibir itens do histórico de múltiplas plataformas.
+- Mostrar platform, workspaceId (bot_id) e flowId, flowName.
+- Botão baixar deve gerar:
+  nicobridge_botconversa_flow_<bot_id>_<flow_id>_<yyyymmdd_hhmmss>.json
+
+Permissões
+- Atualizar host_permissions para incluir:
+  - https://app.botconversa.com.br/*
+  - https://backend.botconversa.com.br/*
+- Não adicionar permissões além de storage e tabs.
+
+Regras gerais
+- Não fazer requests ativos para a API.
+- Não coletar headers sensíveis, apenas trabalhar com o JSON da response.
+- Robustez total: try/catch em tudo, nunca quebrar a página.
+
+Implemente as alterações completas preservando a estrutura base do projeto, adicionando apenas o adaptador BotConversa e os pequenos ajustes necessários no router/index e popup para suportar múltiplas plataformas.

@@ -1,7 +1,7 @@
 # NicoBridge - Chrome Extension
 
 ## Overview
-NicoBridge is a Chrome extension (Manifest V3) that captures and exports JSON from workflows when users open/edit flows in supported tools like ManyChat.
+NicoBridge is a Chrome extension (Manifest V3) that captures and exports JSON from workflows when users open/edit flows in supported tools like ManyChat and BotConversa.
 
 ## Project Structure
 ```
@@ -15,7 +15,8 @@ nicobridge/
 ├── server.js              # Documentation server (for Replit preview)
 ├── adapters/
 │   ├── index.js           # Adapter registry
-│   └── manychat.js        # ManyChat adapter
+│   ├── manychat.js        # ManyChat adapter
+│   └── botconversa.js     # BotConversa adapter
 ├── core/
 │   ├── constants.js       # Global constants
 │   ├── normalize.js       # Capture normalization
@@ -33,10 +34,17 @@ nicobridge/
 - **Adapters**: Modular adapters per platform (ManyChat implemented)
 - **Normalized Format**: All captures saved in standardized format (nicobridge.capture.v1)
 
+## Platforms Supported
+- **ManyChat** (app.manychat.com) - Flow, Fields, Tags
+- **BotConversa** (app.botconversa.com.br) - Flow
+
 ## ManyChat Endpoints Captured
 1. **Flow** - `/flow/getFlowData` - Main flow JSON
 2. **Available Fields** - `/subscribers/availableFields` - Subscriber fields
 3. **Tags** - `/tags/list` - Workspace tags
+
+## BotConversa Endpoints Captured
+1. **Flow** - `/api/v1/blocks/flow/<flow_id>/` - Main flow JSON
 
 ## Storage Structure
 - `lastCapture` - Last captured flow

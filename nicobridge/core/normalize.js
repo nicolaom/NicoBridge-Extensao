@@ -15,7 +15,7 @@ export function createNormalizedCapture({ platform, kind, host, pageUrl, request
     data
   };
 
-  if (kind === 'manychat.flow' || !kind) {
+  if (kind === 'manychat.flow' || kind === 'botconversa.flow' || !kind) {
     capture.flow = {
       id: flowId || 'unknown',
       name: flowName || 'Untitled'

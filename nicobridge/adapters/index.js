@@ -1,7 +1,9 @@
 import ManyChatAdapter from './manychat.js';
+import BotConversaAdapter from './botconversa.js';
 
 const adapters = [
-  ManyChatAdapter
+  ManyChatAdapter,
+  BotConversaAdapter
 ];
 
 export default adapters;
