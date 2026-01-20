@@ -27,7 +27,7 @@ function init() {
     'tagsStatusIcon', 'tagsStatusHint',
     'singleFlowSection', 'singleFlowSelect',
     'multiFlowSection', 'flowList', 'selectAll', 'selectedCount',
-    'btnExportDownload', 'btnExportCopy',
+    'btnOpenNicoBridge', 'btnExportDownload', 'btnExportCopy',
     'btnSettings', 'settingsPanel', 'toggleAutoSend'
   ];
   
@@ -39,6 +39,7 @@ function init() {
   elements.modeMultiple.addEventListener('click', () => setExportMode('multiple'));
   elements.selectAll.addEventListener('change', handleSelectAll);
   elements.singleFlowSelect.addEventListener('change', handleSingleFlowChange);
+  elements.btnOpenNicoBridge.addEventListener('click', openNicoBridge);
   elements.btnExportDownload.addEventListener('click', exportDownload);
   elements.btnExportCopy.addEventListener('click', exportCopy);
   elements.btnClear.addEventListener('click', clearAll);
@@ -55,6 +56,19 @@ function toggleSettingsPanel() {
 async function handleAutoSendToggle(e) {
   settings.autoSendEnabled = e.target.checked;
   await saveSettings();
+  updateNicoBridgeButton();
+}
+
+function updateNicoBridgeButton() {
+  elements.btnOpenNicoBridge.disabled = !settings.autoSendEnabled;
+  elements.btnOpenNicoBridge.title = settings.autoSendEnabled 
+    ? 'Abrir NicoBridge para migrar flows' 
+    : 'Habilite o envio automático nas configurações';
+}
+
+function openNicoBridge() {
+  if (!settings.autoSendEnabled) return;
+  chrome.tabs.create({ url: 'https://nicobridge.nicochat.com/?source=extension' });
 }
 
 async function saveSettings() {
@@ -79,6 +93,7 @@ async function loadData() {
     settings = { ...DEFAULT_SETTINGS, ...(result[STORAGE_KEYS.SETTINGS] || {}) };
     
     elements.toggleAutoSend.checked = settings.autoSendEnabled;
+    updateNicoBridgeButton();
     
     selectedFlowIds = new Set(history.filter(item => item.flow?.id).map(item => item.flow.id));
     selectedSingleFlowId = history[0]?.flow?.id || null;
