@@ -240,24 +240,55 @@
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
-    .status-card.compact {
+    .status-card.collapsible .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .status-card.collapsible .status-header:hover {
+      opacity: 0.8;
+    }
+
+    .status-card .status-header {
       display: none;
     }
 
-    .status-compact-inline {
+    .status-card.collapsible h3 {
       display: none;
-      font-size: 11px;
-      color: #26348c;
-      text-align: right;
-      padding: 4px 0;
     }
 
-    .status-compact-inline.show {
-      display: block;
+    .status-header-text {
+      font-size: 12px;
+      color: #0e1a36;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .status-compact-inline .check {
+    .status-header-text .check {
       color: #28a745;
+      font-weight: bold;
+    }
+
+    .status-header-toggle {
+      font-size: 10px;
+      color: #26348c;
+      transition: transform 0.2s;
+    }
+
+    .status-card.collapsible.collapsed .status-header-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .status-card.collapsible.collapsed .status-list {
+      display: none;
+    }
+
+    .status-card.collapsible .status-header {
+      display: flex;
     }
 
     .status-card h3 {
@@ -548,7 +579,11 @@
         </div>
       </div>
 
-      <div class="status-card">
+      <div id="statusCard" class="status-card">
+        <div class="status-header" id="statusHeader">
+          <span class="status-header-text" id="statusHeaderText"></span>
+          <span class="status-header-toggle">▼</span>
+        </div>
         <h3>Status dos Dados</h3>
         <div class="status-list">
           <div class="status-item">
@@ -572,7 +607,6 @@
       <div id="singleFlowSection" class="flow-selector">
         <div class="single-flow-display">
           <select id="singleFlowSelect" class="single-flow-select"></select>
-          <div id="statusCompactInline" class="status-compact-inline"></div>
         </div>
       </div>
 

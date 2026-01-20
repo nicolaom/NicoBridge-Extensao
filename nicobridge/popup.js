@@ -25,10 +25,11 @@ function init() {
     'flowsStatusIcon', 'flowsStatusHint',
     'fieldsStatusIcon', 'fieldsStatusHint',
     'tagsStatusIcon', 'tagsStatusHint',
-    'singleFlowSection', 'singleFlowSelect', 'statusCompactInline',
+    'singleFlowSection', 'singleFlowSelect',
     'multiFlowSection', 'flowList', 'selectAll', 'selectedCount',
     'btnOpenNicoBridge', 'btnExportDownload', 'btnExportCopy',
-    'btnSettings', 'settingsPanel', 'toggleAutoSend'
+    'btnSettings', 'settingsPanel', 'toggleAutoSend',
+    'statusCard', 'statusHeader', 'statusHeaderText'
   ];
   
   elementIds.forEach(id => {
@@ -46,7 +47,16 @@ function init() {
   elements.btnSettings.addEventListener('click', toggleSettingsPanel);
   elements.toggleAutoSend.addEventListener('change', handleAutoSendToggle);
 
+  document.getElementById('statusHeader').addEventListener('click', toggleStatusCard);
+
   loadData();
+}
+
+function toggleStatusCard() {
+  const card = elements.statusCard;
+  if (card.classList.contains('collapsible')) {
+    card.classList.toggle('collapsed');
+  }
 }
 
 function toggleSettingsPanel() {
@@ -160,16 +170,13 @@ function renderStatus() {
   elements.tagsStatusIcon.textContent = tagsOk ? '✓' : '!';
   elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído' : 'Atualize (F5)');
 
-  const statusCard = document.querySelector('.status-card');
   const allOk = flowCount > 0 && fieldsOk && tagsOk;
   
   if (allOk) {
-    statusCard.classList.add('compact');
-    elements.statusCompactInline.classList.add('show');
-    elements.statusCompactInline.innerHTML = `<span class="check">✓</span> ${flowCount} flow${flowCount !== 1 ? 's' : ''} · campos · tags`;
+    elements.statusCard.classList.add('collapsible', 'collapsed');
+    elements.statusHeaderText.innerHTML = `<span class="check">✓</span> ${flowCount} flow${flowCount !== 1 ? 's' : ''} capturado${flowCount !== 1 ? 's' : ''}`;
   } else {
-    statusCard.classList.remove('compact');
-    elements.statusCompactInline.classList.remove('show');
+    elements.statusCard.classList.remove('collapsible', 'collapsed');
   }
 }
 
