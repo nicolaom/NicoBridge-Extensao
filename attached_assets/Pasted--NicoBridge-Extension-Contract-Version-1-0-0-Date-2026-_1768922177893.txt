@@ -1,0 +1,251 @@
+# NicoBridge Extension Contract
+
+**Version:** 1.0.0
+**Date:** 2026-01-20
+
+Especificacao do protocolo de comunicacao entre a extensao NicoBridge e o app web. A extensao DEVE implementar este contrato para integrar com o NicoBridge Web.
+
+---
+
+## Spec (Token-Efficient)
+
+### Overview
+{"direction":"extension → app (unidirecional)","protocol":"window.postMessage","targetOrigin":"*","targetUrl":"https://nicobridge.com ou localhost:5000"}
+
+### Message Types
+
+#### 1. NICOBRIDGE_EXTENSION_READY
+
+Enviada quando extensao detecta pagina NicoBridge. Permite app saber que extensao esta instalada.
+
+```typescript
+interface ExtensionReadyMessage {
+  type: "NICOBRIDGE_EXTENSION_READY"
+  payload: {
+    version: string  // Versao da extensao, ex: "1.0.0"
+  }
+}
+
+// Exemplo
+window.postMessage({
+  type: "NICOBRIDGE_EXTENSION_READY",
+  payload: { version: "1.0.0" }
+}, "*")
+```
+
+**Quando enviar:** Imediatamente ao detectar que URL contem "nicobridge" ou "localhost:5000"
+
+#### 2. NICOBRIDGE_FLOWS
+
+Enviada com fluxos capturados. Usar formato `nicobridge.bulk.v1` existente.
+
+```typescript
+interface FlowsMessage {
+  type: "NICOBRIDGE_FLOWS"
+  payload: BulkImportFormat
+}
+
+interface BulkImportFormat {
+  version: "nicobridge.bulk.v1"
+  exportedAt: number                    // timestamp ms
+  totalFlows: number
+  workspaces: Record<string, WorkspaceData>
+  flows: FlowEntry[]
+}
+
+interface WorkspaceData {
+  availableFields: {
+    status: "captured" | "missing"
+    capturedAt: number | null
+    data: CustomField[] | null
+  }
+  tags: {
+    status: "captured" | "missing"
+    capturedAt: number | null
+    data: Tag[] | null
+  }
+}
+
+interface FlowEntry {
+  flowId: string
+  flowName: string
+  capturedAt: number                    // timestamp ms
+  workspaceId: string
+  platform: "manychat" | "botconversa"
+  data: unknown                         // raw flow JSON da plataforma
+}
+
+// Exemplo
+window.postMessage({
+  type: "NICOBRIDGE_FLOWS",
+  payload: {
+    version: "nicobridge.bulk.v1",
+    exportedAt: Date.now(),
+    totalFlows: 2,
+    workspaces: {
+      "179071": {
+        availableFields: { status: "captured", capturedAt: 1234567890, data: [...] },
+        tags: { status: "captured", capturedAt: 1234567890, data: [...] }
+      }
+    },
+    flows: [
+      {
+        flowId: "8207390",
+        flowName: "Pesquisa de Satisfacao",
+        capturedAt: 1768846103564,
+        workspaceId: "179071",
+        platform: "botconversa",
+        data: { /* raw flow JSON */ }
+      }
+    ]
+  }
+}, "*")
+```
+
+**Quando enviar:** Apos READY, quando usuario abre ImportWizard ou clica botao na extensao
+
+### Implementation Guide
+
+#### Content Script (content.js)
+
+```javascript
+// 1. Detectar pagina NicoBridge
+const isNicoBridgePage = () => {
+  const url = window.location.href
+  return url.includes("nicobridge") || url.includes("localhost:5000")
+}
+
+// 2. Enviar READY ao carregar
+if (isNicoBridgePage()) {
+  window.postMessage({
+    type: "NICOBRIDGE_EXTENSION_READY",
+    payload: { version: chrome.runtime.getManifest().version }
+  }, "*")
+}
+
+// 3. Funcao para enviar fluxos
+function sendFlowsToNicoBridge(bulkData) {
+  if (!isNicoBridgePage()) return
+
+  window.postMessage({
+    type: "NICOBRIDGE_FLOWS",
+    payload: bulkData
+  }, "*")
+}
+
+// 4. Listener para comando do popup/background
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === "SEND_FLOWS_TO_PAGE") {
+    sendFlowsToNicoBridge(message.bulkData)
+    sendResponse({ success: true })
+  }
+})
+```
+
+#### manifest.json
+
+```json
+{
+  "manifest_version": 3,
+  "content_scripts": [
+    {
+      "matches": [
+        "*://nicobridge.com/*",
+        "*://*.nicobridge.com/*",
+        "http://localhost:5000/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+```
+
+### Validation Rules (App Side)
+
+O app NicoBridge validara mensagens com:
+
+```typescript
+// Zod schemas usados pelo app
+const ExtensionReadySchema = z.object({
+  type: z.literal("NICOBRIDGE_EXTENSION_READY"),
+  payload: z.object({
+    version: z.string()
+  })
+})
+
+const FlowsMessageSchema = z.object({
+  type: z.literal("NICOBRIDGE_FLOWS"),
+  payload: z.object({
+    version: z.literal("nicobridge.bulk.v1"),
+    exportedAt: z.number(),
+    totalFlows: z.number(),
+    workspaces: z.record(z.object({
+      availableFields: z.object({
+        status: z.enum(["captured", "missing"]),
+        capturedAt: z.number().nullable(),
+        data: z.unknown().nullable()
+      }),
+      tags: z.object({
+        status: z.enum(["captured", "missing"]),
+        capturedAt: z.number().nullable(),
+        data: z.unknown().nullable()
+      })
+    })),
+    flows: z.array(z.object({
+      flowId: z.string(),
+      flowName: z.string(),
+      capturedAt: z.number(),
+      workspaceId: z.string(),
+      platform: z.enum(["manychat", "botconversa"]),
+      data: z.unknown()
+    }))
+  })
+})
+```
+
+### Sequence Diagram
+
+```
++-------------+                      +---------------+
+|  Extension  |                      |  NicoBridge   |
++-------------+                      +---------------+
+      |                                     |
+      |  [Page Load - NicoBridge detected]  |
+      |                                     |
+      |---- NICOBRIDGE_EXTENSION_READY ---->|
+      |                                     |
+      |     [App shows "Ja instalado"]      |
+      |                                     |
+      |  [User opens ImportWizard Step 3]   |
+      |                                     |
+      |-------- NICOBRIDGE_FLOWS --------->|
+      |                                     |
+      |     [App shows flow selector]       |
+      |                                     |
+```
+
+### Error Handling
+
+Mensagens invalidas serao silenciosamente ignoradas pelo app. Nao ha resposta do app para a extensao.
+
+**Comum errors a evitar:**
+- Enviar sem `type` ou `payload`
+- Usar `version` diferente de `nicobridge.bulk.v1`
+- Enviar `flows` vazio sem `workspaces` correspondentes
+- Campos obrigatorios faltando (flowId, flowName, platform, data)
+
+### Testing
+
+Para testar integracao:
+
+1. Abrir console do NicoBridge
+2. Simular mensagem da extensao:
+```javascript
+window.postMessage({
+  type: "NICOBRIDGE_EXTENSION_READY",
+  payload: { version: "1.0.0" }
+}, "*")
+```
+3. Verificar badge "Ja instalado" aparece
+4. Enviar fluxos de teste e verificar lista no Step 3

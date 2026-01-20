@@ -3,6 +3,16 @@
 
   const MESSAGE_TYPE = '__NB_CAPTURE__';
 
+  function isNicoBridgePage() {
+    const url = window.location.href;
+    return url.includes('nicobridge.com') || url.includes('localhost:5000');
+  }
+
+  function isPlatformPage() {
+    const hostname = window.location.hostname;
+    return hostname.includes('manychat.com') || hostname.includes('botconversa.com.br');
+  }
+
   function injectScript() {
     try {
       const script = document.createElement('script');
@@ -16,22 +26,48 @@
     }
   }
 
-  window.addEventListener('message', function(event) {
-    if (event.source !== window) return;
-    if (!event.data || event.data.type !== MESSAGE_TYPE) return;
+  if (isNicoBridgePage()) {
+    window.postMessage({
+      type: 'NICOBRIDGE_EXTENSION_READY',
+      payload: { version: chrome.runtime.getManifest().version }
+    }, '*');
+    console.log('[NicoBridge] Extension ready message sent to NicoBridge app');
+  }
 
-    try {
-      chrome.runtime.sendMessage({
-        type: MESSAGE_TYPE,
-        pageUrl: window.location.href,
-        requestUrl: event.data.requestUrl,
-        payload: event.data.payload
-      });
-    } catch (error) {
-      console.error('[NicoBridge] Error forwarding message:', error);
+  if (isPlatformPage()) {
+    window.addEventListener('message', function(event) {
+      if (event.source !== window) return;
+      if (!event.data || event.data.type !== MESSAGE_TYPE) return;
+
+      try {
+        chrome.runtime.sendMessage({
+          type: MESSAGE_TYPE,
+          pageUrl: window.location.href,
+          requestUrl: event.data.requestUrl,
+          payload: event.data.payload
+        });
+      } catch (error) {
+        console.error('[NicoBridge] Error forwarding message:', error);
+      }
+    });
+
+    injectScript();
+    console.log('[NicoBridge] Content script loaded (platform mode)');
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.action === 'SEND_FLOWS_TO_PAGE') {
+      if (isNicoBridgePage()) {
+        window.postMessage({
+          type: 'NICOBRIDGE_FLOWS',
+          payload: message.bulkData
+        }, '*');
+        sendResponse({ success: true });
+        console.log('[NicoBridge] Flows sent to NicoBridge app');
+      } else {
+        sendResponse({ success: false, error: 'Not on NicoBridge page' });
+      }
     }
+    return true;
   });
-
-  injectScript();
-  console.log('[NicoBridge] Content script loaded');
 })();
