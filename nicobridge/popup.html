@@ -183,7 +183,7 @@
     }
 
     .mode-switch label {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: #0e1a36;
       margin-bottom: 6px;
@@ -221,13 +221,13 @@
     }
 
     .mode-btn .mode-label {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       color: #0e1a36;
     }
 
     .mode-btn .mode-desc {
-      font-size: 9px;
+      font-size: 10px;
       color: #26348c;
       margin-top: 1px;
     }
@@ -235,43 +235,67 @@
     .status-card {
       background: white;
       border-radius: 6px;
-      padding: 8px;
+      padding: 10px;
       margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
+    .status-card.compact {
+      padding: 8px 10px;
+    }
+
+    .status-card.compact .status-list {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-card.compact .status-item {
+      background: none;
+      padding: 0;
+      gap: 4px;
+    }
+
+    .status-card.compact .status-hint {
+      display: none;
+    }
+
     .status-card h3 {
-      font-size: 10px;
+      font-size: 11px;
       color: #26348c;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    .status-card.compact h3 {
+      display: none;
     }
 
     .status-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .status-item {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 8px;
+      padding: 6px 10px;
       background: #f8f7fc;
       border-radius: 5px;
-      font-size: 11px;
+      font-size: 12px;
     }
 
     .status-icon {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 10px;
       flex-shrink: 0;
     }
 
@@ -396,10 +420,10 @@
 
     .single-flow-select {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       border: 1px solid #e8e6f0;
       border-radius: 5px;
-      font-size: 11px;
+      font-size: 12px;
       background: white;
       color: #0e1a36;
       cursor: pointer;

@@ -148,15 +148,24 @@ function renderStatus() {
 
   const hasFields = !!wsData.availableFields;
   const botConversaFieldsIncluded = hasBotConversa && !hasManyChat;
-  elements.fieldsStatusIcon.className = 'status-icon ' + (hasFields || botConversaFieldsIncluded ? 'ok' : 'pending');
-  elements.fieldsStatusIcon.textContent = hasFields || botConversaFieldsIncluded ? '✓' : '!';
-  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : (botConversaFieldsIncluded ? 'Incluído no flow' : 'Atualize a página (F5)');
+  const fieldsOk = hasFields || botConversaFieldsIncluded;
+  elements.fieldsStatusIcon.className = 'status-icon ' + (fieldsOk ? 'ok' : 'pending');
+  elements.fieldsStatusIcon.textContent = fieldsOk ? '✓' : '!';
+  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : (botConversaFieldsIncluded ? 'Incluído' : 'Atualize (F5)');
 
   const hasTags = !!wsData.tags;
   const botConversaTagsIncluded = hasBotConversa && !hasManyChat;
-  elements.tagsStatusIcon.className = 'status-icon ' + (hasTags || botConversaTagsIncluded ? 'ok' : 'pending');
-  elements.tagsStatusIcon.textContent = hasTags || botConversaTagsIncluded ? '✓' : '!';
-  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído no flow' : 'Atualize a página (F5)');
+  const tagsOk = hasTags || botConversaTagsIncluded;
+  elements.tagsStatusIcon.className = 'status-icon ' + (tagsOk ? 'ok' : 'pending');
+  elements.tagsStatusIcon.textContent = tagsOk ? '✓' : '!';
+  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído' : 'Atualize (F5)');
+
+  const statusCard = document.querySelector('.status-card');
+  if (flowCount > 0 && fieldsOk && tagsOk) {
+    statusCard.classList.add('compact');
+  } else {
+    statusCard.classList.remove('compact');
+  }
 }
 
 function renderSingleFlowSelect() {
