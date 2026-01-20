@@ -35,12 +35,26 @@
 
     window.addEventListener('message', function(event) {
       if (event.source !== window) return;
+      
       if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_STATUS') {
         window.postMessage({
           type: 'NICOBRIDGE_EXTENSION_READY',
           payload: { version: chrome.runtime.getManifest().version }
         }, '*');
         console.log('[NicoBridge] Re-sent READY in response to status request');
+      }
+
+      if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_FLOWS') {
+        console.log('[NicoBridge] Flows requested by app');
+        chrome.runtime.sendMessage({ action: 'GET_CAPTURED_FLOWS' }, (response) => {
+          if (response && response.bulkData) {
+            window.postMessage({
+              type: 'NICOBRIDGE_FLOWS',
+              payload: response.bulkData
+            }, '*');
+            console.log('[NicoBridge] Flows sent to app');
+          }
+        });
       }
     });
   }

@@ -1,9 +1,19 @@
 import { createNormalizedCapture } from './core/normalize.js';
-import { saveCapture, saveWorkspaceData } from './core/storage.js';
+import { saveCapture, saveWorkspaceData, getHistory, getWorkspaceCache } from './core/storage.js';
 import { findAdapterByHost } from './core/router.js';
 import { MESSAGE_TYPE } from './core/constants.js';
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'GET_CAPTURED_FLOWS') {
+    handleGetCapturedFlows()
+      .then(bulkData => sendResponse({ bulkData }))
+      .catch(error => {
+        console.error('[NicoBridge] Error getting flows:', error);
+        sendResponse({ bulkData: null, error: error.message });
+      });
+    return true;
+  }
+
   if (message.type !== MESSAGE_TYPE) return;
 
   handleCapture(message, sender)
@@ -15,6 +25,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return true;
 });
+
+async function handleGetCapturedFlows() {
+  const history = await getHistory();
+  const workspaceCache = await getWorkspaceCache();
+
+  const workspaceIds = [...new Set(history.map(f => f.source?.workspaceId).filter(Boolean))];
+  
+  const workspacesData = {};
+  workspaceIds.forEach(wsId => {
+    const wsData = workspaceCache[wsId] || {};
+    workspacesData[wsId] = {
+      availableFields: wsData.availableFields ? {
+        status: 'captured',
+        capturedAt: wsData.availableFields.capturedAt,
+        data: wsData.availableFields.data
+      } : { status: 'missing', capturedAt: null, data: null },
+      tags: wsData.tags ? {
+        status: 'captured',
+        capturedAt: wsData.tags.capturedAt,
+        data: wsData.tags.data
+      } : { status: 'missing', capturedAt: null, data: null }
+    };
+  });
+
+  const flows = history.map(item => ({
+    flowId: item.flow?.id || null,
+    flowName: item.flow?.name || null,
+    capturedAt: item.capturedAt,
+    workspaceId: item.source?.workspaceId || null,
+    platform: item.source?.platform || 'unknown',
+    data: item.data
+  }));
+
+  return {
+    version: 'nicobridge.bulk.v1',
+    exportedAt: Date.now(),
+    totalFlows: flows.length,
+    workspaces: workspacesData,
+    flows
+  };
+}
 
 async function handleCapture(message, sender) {
   try {
