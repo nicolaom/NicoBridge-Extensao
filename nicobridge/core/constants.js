@@ -5,5 +5,6 @@ export const MESSAGE_TYPE = '__NB_CAPTURE__';
 export const STORAGE_KEYS = {
   LAST_CAPTURE: 'lastCapture',
   HISTORY: 'captureHistory',
-  WORKSPACE_CACHE: 'manychatWorkspaceCache'
+  WORKSPACE_CACHE: 'manychatWorkspaceCache',
+  SETTINGS: 'nicobridgeSettings'
 };

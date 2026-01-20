@@ -27,24 +27,48 @@
   }
 
   if (isNicoBridgePage()) {
-    window.postMessage({
-      type: 'NICOBRIDGE_EXTENSION_READY',
-      payload: { version: chrome.runtime.getManifest().version }
-    }, '*');
+    async function getSettings() {
+      try {
+        const result = await chrome.storage.local.get('nicobridgeSettings');
+        return result.nicobridgeSettings || { autoSendEnabled: true };
+      } catch {
+        return { autoSendEnabled: true };
+      }
+    }
+
+    async function sendReadyMessage() {
+      const settings = await getSettings();
+      window.postMessage({
+        type: 'NICOBRIDGE_EXTENSION_READY',
+        payload: { 
+          version: chrome.runtime.getManifest().version,
+          autoSendEnabled: settings.autoSendEnabled
+        }
+      }, '*');
+    }
+
+    sendReadyMessage();
     console.log('[NicoBridge] Extension ready message sent to NicoBridge app');
 
-    window.addEventListener('message', function(event) {
+    window.addEventListener('message', async function(event) {
       if (event.source !== window) return;
       
       if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_STATUS') {
-        window.postMessage({
-          type: 'NICOBRIDGE_EXTENSION_READY',
-          payload: { version: chrome.runtime.getManifest().version }
-        }, '*');
+        await sendReadyMessage();
         console.log('[NicoBridge] Re-sent READY in response to status request');
       }
 
       if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_FLOWS') {
+        const settings = await getSettings();
+        if (!settings.autoSendEnabled) {
+          console.log('[NicoBridge] Auto-send disabled, ignoring flow request');
+          window.postMessage({
+            type: 'NICOBRIDGE_FLOWS',
+            payload: { disabled: true, reason: 'autoSendDisabled' }
+          }, '*');
+          return;
+        }
+        
         console.log('[NicoBridge] Flows requested by app');
         chrome.runtime.sendMessage({ action: 'GET_CAPTURED_FLOWS' }, (response) => {
           if (response && response.bulkData) {

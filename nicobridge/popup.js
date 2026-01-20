@@ -1,11 +1,17 @@
 const STORAGE_KEYS = {
   LAST_CAPTURE: 'lastCapture',
   HISTORY: 'captureHistory',
-  WORKSPACE_CACHE: 'manychatWorkspaceCache'
+  WORKSPACE_CACHE: 'manychatWorkspaceCache',
+  SETTINGS: 'nicobridgeSettings'
+};
+
+const DEFAULT_SETTINGS = {
+  autoSendEnabled: true
 };
 
 let history = [];
 let workspaceCache = {};
+let settings = { ...DEFAULT_SETTINGS };
 let selectedFlowIds = new Set();
 let exportMode = 'single';
 let selectedSingleFlowId = null;
@@ -21,7 +27,8 @@ function init() {
     'tagsStatusIcon', 'tagsStatusHint',
     'singleFlowSection', 'singleFlowSelect',
     'multiFlowSection', 'flowList', 'selectAll', 'selectedCount',
-    'btnExportDownload', 'btnExportCopy'
+    'btnExportDownload', 'btnExportCopy',
+    'btnSettings', 'settingsPanel', 'toggleAutoSend'
   ];
   
   elementIds.forEach(id => {
@@ -35,8 +42,27 @@ function init() {
   elements.btnExportDownload.addEventListener('click', exportDownload);
   elements.btnExportCopy.addEventListener('click', exportCopy);
   elements.btnClear.addEventListener('click', clearAll);
+  elements.btnSettings.addEventListener('click', toggleSettingsPanel);
+  elements.toggleAutoSend.addEventListener('change', handleAutoSendToggle);
 
   loadData();
+}
+
+function toggleSettingsPanel() {
+  elements.settingsPanel.classList.toggle('show');
+}
+
+async function handleAutoSendToggle(e) {
+  settings.autoSendEnabled = e.target.checked;
+  await saveSettings();
+}
+
+async function saveSettings() {
+  try {
+    await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: settings });
+  } catch (error) {
+    console.error('[NicoBridge] Error saving settings:', error);
+  }
 }
 
 async function loadData() {
@@ -44,11 +70,15 @@ async function loadData() {
     const result = await chrome.storage.local.get([
       STORAGE_KEYS.LAST_CAPTURE,
       STORAGE_KEYS.HISTORY,
-      STORAGE_KEYS.WORKSPACE_CACHE
+      STORAGE_KEYS.WORKSPACE_CACHE,
+      STORAGE_KEYS.SETTINGS
     ]);
 
     history = result[STORAGE_KEYS.HISTORY] || [];
     workspaceCache = result[STORAGE_KEYS.WORKSPACE_CACHE] || {};
+    settings = { ...DEFAULT_SETTINGS, ...(result[STORAGE_KEYS.SETTINGS] || {}) };
+    
+    elements.toggleAutoSend.checked = settings.autoSendEnabled;
     
     selectedFlowIds = new Set(history.filter(item => item.flow?.id).map(item => item.flow.id));
     selectedSingleFlowId = history[0]?.flow?.id || null;

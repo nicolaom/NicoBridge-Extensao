@@ -63,6 +63,88 @@
       background: rgba(255,255,255,0.3);
     }
 
+    .header .btn-settings {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      opacity: 0.8;
+    }
+
+    .header .btn-settings:hover {
+      opacity: 1;
+    }
+
+    .settings-panel {
+      display: none;
+      background: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(14,26,54,0.1);
+    }
+
+    .settings-panel.show {
+      display: block;
+    }
+
+    .settings-panel .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .settings-panel .setting-label {
+      color: #0e1a36;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 20px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #3a81f5;
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(16px);
+    }
+
     .content {
       padding: 12px;
       overflow-y: auto;
@@ -404,10 +486,21 @@
   <div class="header">
     <div class="logo"><img src="icons/icon48.png" alt="NicoBridge"></div>
     <h1>NicoBridge</h1>
+    <button id="btnSettings" class="btn-settings" title="Configurações">⚙</button>
     <button id="btnClear" class="btn-clear">Limpar</button>
   </div>
 
   <div class="content">
+    <div id="settingsPanel" class="settings-panel">
+      <div class="setting-row">
+        <span class="setting-label">Envio automático para nicobridge.nicochat.com</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleAutoSend" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
     <div id="emptyState" class="empty-state">
       <div class="icon">📦</div>
       <h2>Nenhum flow capturado</h2>
