@@ -5,7 +5,7 @@
 
   function isNicoBridgePage() {
     const url = window.location.href;
-    return url.includes('nicobridge.com') || url.includes('localhost:5000');
+    return url.includes('nicobridge.nicochat.com') || url.includes('localhost:5000');
   }
 
   function isPlatformPage() {
@@ -32,6 +32,17 @@
       payload: { version: chrome.runtime.getManifest().version }
     }, '*');
     console.log('[NicoBridge] Extension ready message sent to NicoBridge app');
+
+    window.addEventListener('message', function(event) {
+      if (event.source !== window) return;
+      if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_STATUS') {
+        window.postMessage({
+          type: 'NICOBRIDGE_EXTENSION_READY',
+          payload: { version: chrome.runtime.getManifest().version }
+        }, '*');
+        console.log('[NicoBridge] Re-sent READY in response to status request');
+      }
+    });
   }
 
   if (isPlatformPage()) {

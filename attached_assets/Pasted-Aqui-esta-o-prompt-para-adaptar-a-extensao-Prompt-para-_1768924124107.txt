@@ -1,0 +1,63 @@
+Aqui esta o prompt para adaptar a extensao:
+
+Prompt para Adaptar a Extensao NicoBridge
+Contexto
+O app NicoBridge Web agora escuta mensagens postMessage da extensao para:
+
+Detectar que a extensao esta instalada (mostra badge "Ja instalada")
+Receber fluxos capturados para importacao direta (sem copy/paste)
+Problema de Timing
+A extensao envia NICOBRIDGE_EXTENSION_READY quando carrega, mas o React pode ainda nao ter montado o listener. Para resolver isso, o app envia NICOBRIDGE_REQUEST_STATUS apos montar, e a extensao deve responder reenviando o READY.
+
+Alteracoes Necessarias no content.js
+1. Adicionar listener para REQUEST_STATUS (apos o codigo existente):
+
+
+// Listener para request de status do app (resolve timing issue)
+window.addEventListener('message', function(event) {
+  if (event.source !== window) return;
+  if (event.data && event.data.type === 'NICOBRIDGE_REQUEST_STATUS') {
+    if (isNicoBridgePage()) {
+      window.postMessage({
+        type: 'NICOBRIDGE_EXTENSION_READY',
+        payload: { version: chrome.runtime.getManifest().version }
+      }, '*');
+      console.log('[NicoBridge] Re-sent READY in response to status request');
+    }
+  }
+});
+Protocolo de Mensagens Completo
+Direcao	Tipo	Payload	Quando
+Extension → App	NICOBRIDGE_EXTENSION_READY	{ version: string }	Ao carregar pagina NicoBridge E ao receber REQUEST_STATUS
+App → Extension	NICOBRIDGE_REQUEST_STATUS	nenhum	Ao montar componente React
+Extension → App	NICOBRIDGE_FLOWS	BulkImportFormat	Quando usuario clica para enviar fluxos
+Formato do NICOBRIDGE_FLOWS (ja implementado)
+
+window.postMessage({
+  type: 'NICOBRIDGE_FLOWS',
+  payload: {
+    version: "nicobridge.bulk.v1",
+    exportedAt: Date.now(),
+    totalFlows: 1,
+    workspaces: {
+      "workspaceId": {
+        availableFields: { status: "captured", capturedAt: timestamp, data: [...] },
+        tags: { status: "captured", capturedAt: timestamp, data: [...] }
+      }
+    },
+    flows: [
+      {
+        flowId: "123",
+        flowName: "Meu Fluxo",
+        capturedAt: timestamp,
+        workspaceId: "workspaceId",
+        platform: "botconversa", // ou "manychat"
+        data: { /* raw flow JSON */ }
+      }
+    ]
+  }
+}, '*');
+Resumo das Alteracoes
+Adicionar listener para NICOBRIDGE_REQUEST_STATUS
+Reenviar NICOBRIDGE_EXTENSION_READY quando receber esse request
+O resto (NICOBRIDGE_FLOWS) ja esta implementado corretamente
