@@ -150,13 +150,13 @@ function renderStatus() {
   const botConversaFieldsIncluded = hasBotConversa && !hasManyChat;
   elements.fieldsStatusIcon.className = 'status-icon ' + (hasFields || botConversaFieldsIncluded ? 'ok' : 'pending');
   elements.fieldsStatusIcon.textContent = hasFields || botConversaFieldsIncluded ? '✓' : '!';
-  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : (botConversaFieldsIncluded ? 'Incluído no flow' : 'Navegue pelo ManyChat');
+  elements.fieldsStatusHint.textContent = hasFields ? 'Carregado' : (botConversaFieldsIncluded ? 'Incluído no flow' : 'Atualize a página (F5)');
 
   const hasTags = !!wsData.tags;
   const botConversaTagsIncluded = hasBotConversa && !hasManyChat;
   elements.tagsStatusIcon.className = 'status-icon ' + (hasTags || botConversaTagsIncluded ? 'ok' : 'pending');
   elements.tagsStatusIcon.textContent = hasTags || botConversaTagsIncluded ? '✓' : '!';
-  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído no flow' : 'Navegue pelo ManyChat');
+  elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído no flow' : 'Atualize a página (F5)');
 }
 
 function renderSingleFlowSelect() {
