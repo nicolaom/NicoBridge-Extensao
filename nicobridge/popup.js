@@ -25,7 +25,7 @@ function init() {
     'flowsStatusIcon', 'flowsStatusHint',
     'fieldsStatusIcon', 'fieldsStatusHint',
     'tagsStatusIcon', 'tagsStatusHint',
-    'singleFlowSection', 'singleFlowSelect',
+    'singleFlowSection', 'singleFlowSelect', 'statusCompactInline',
     'multiFlowSection', 'flowList', 'selectAll', 'selectedCount',
     'btnOpenNicoBridge', 'btnExportDownload', 'btnExportCopy',
     'btnSettings', 'settingsPanel', 'toggleAutoSend'
@@ -161,10 +161,15 @@ function renderStatus() {
   elements.tagsStatusHint.textContent = hasTags ? 'Carregado' : (botConversaTagsIncluded ? 'Incluído' : 'Atualize (F5)');
 
   const statusCard = document.querySelector('.status-card');
-  if (flowCount > 0 && fieldsOk && tagsOk) {
+  const allOk = flowCount > 0 && fieldsOk && tagsOk;
+  
+  if (allOk) {
     statusCard.classList.add('compact');
+    elements.statusCompactInline.classList.add('show');
+    elements.statusCompactInline.innerHTML = `<span class="check">✓</span> ${flowCount} flow${flowCount !== 1 ? 's' : ''} · campos · tags`;
   } else {
     statusCard.classList.remove('compact');
+    elements.statusCompactInline.classList.remove('show');
   }
 }
 
