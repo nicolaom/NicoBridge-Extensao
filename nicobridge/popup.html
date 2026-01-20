@@ -241,23 +241,38 @@
     }
 
     .status-card.compact {
-      padding: 8px 10px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1effa 100%);
+      border: 1px solid #c8e6c9;
     }
 
     .status-card.compact .status-list {
       flex-direction: row;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
+      gap: 8px;
     }
 
     .status-card.compact .status-item {
-      background: none;
-      padding: 0;
-      gap: 4px;
+      background: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      gap: 5px;
     }
 
     .status-card.compact .status-hint {
       display: none;
+    }
+
+    .status-card.compact .status-label {
+      font-size: 11px;
+    }
+
+    .status-card.compact .status-icon {
+      width: 14px;
+      height: 14px;
+      font-size: 8px;
     }
 
     .status-card h3 {
