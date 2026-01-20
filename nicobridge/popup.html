@@ -13,9 +13,9 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      width: 400px;
-      min-height: 200px;
-      max-height: 500px;
+      width: 360px;
+      min-height: 180px;
+      max-height: 420px;
       overflow: hidden;
       background: #f1effa;
       color: #0e1a36;
@@ -24,16 +24,16 @@
     .header {
       background: linear-gradient(135deg, #26348c 0%, #3a81f5 100%);
       color: white;
-      padding: 12px 16px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .header .logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
       overflow: hidden;
     }
 
@@ -80,9 +80,9 @@
     .settings-panel {
       display: none;
       background: white;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
@@ -94,7 +94,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .settings-panel .setting-label {
@@ -146,9 +146,9 @@
     }
 
     .content {
-      padding: 12px;
+      padding: 10px;
       overflow-y: auto;
-      max-height: 440px;
+      max-height: 370px;
     }
 
     .empty-state {
@@ -176,17 +176,17 @@
 
     .mode-switch {
       background: white;
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
     .mode-switch label {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 600;
       color: #0e1a36;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: block;
     }
 
@@ -197,10 +197,10 @@
 
     .mode-btn {
       flex: 1;
-      padding: 10px 8px;
+      padding: 6px;
       border: 2px solid #e8e6f0;
       background: white;
-      border-radius: 6px;
+      border-radius: 5px;
       cursor: pointer;
       text-align: center;
       transition: all 0.2s;
@@ -216,34 +216,34 @@
     }
 
     .mode-btn .mode-icon {
-      font-size: 20px;
-      margin-bottom: 4px;
+      font-size: 16px;
+      margin-bottom: 2px;
     }
 
     .mode-btn .mode-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: #0e1a36;
     }
 
     .mode-btn .mode-desc {
-      font-size: 10px;
+      font-size: 9px;
       color: #26348c;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .status-card {
       background: white;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
     }
 
     .status-card h3 {
-      font-size: 12px;
+      font-size: 10px;
       color: #26348c;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -251,27 +251,27 @@
     .status-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .status-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
+      gap: 6px;
+      padding: 5px 8px;
       background: #f8f7fc;
-      border-radius: 6px;
-      font-size: 12px;
+      border-radius: 5px;
+      font-size: 11px;
     }
 
     .status-icon {
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 9px;
       flex-shrink: 0;
     }
 
@@ -303,14 +303,14 @@
 
     .flow-selector {
       background: white;
-      border-radius: 8px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(14,26,54,0.1);
       overflow: hidden;
     }
 
     .flow-selector-header {
-      padding: 10px 12px;
+      padding: 6px 10px;
       background: #f8f7fc;
       display: flex;
       justify-content: space-between;
@@ -319,39 +319,39 @@
     }
 
     .flow-selector-header label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: #0e1a36;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
     }
 
     .flow-selector-header input[type="checkbox"] {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       accent-color: #3a81f5;
     }
 
     .flow-count {
-      font-size: 11px;
+      font-size: 10px;
       color: #26348c;
       background: #e8e6f0;
-      padding: 2px 8px;
-      border-radius: 10px;
+      padding: 2px 6px;
+      border-radius: 8px;
     }
 
     .flow-list {
-      max-height: 120px;
+      max-height: 80px;
       overflow-y: auto;
     }
 
     .flow-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 6px;
+      padding: 5px 10px;
       border-bottom: 1px solid #f1effa;
       cursor: pointer;
       transition: background 0.15s;
@@ -366,8 +366,8 @@
     }
 
     .flow-item input[type="checkbox"] {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       accent-color: #3a81f5;
     }
 
@@ -377,7 +377,7 @@
     }
 
     .flow-item-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: #0e1a36;
       white-space: nowrap;
@@ -386,20 +386,20 @@
     }
 
     .flow-item-meta {
-      font-size: 10px;
+      font-size: 9px;
       color: #26348c;
     }
 
     .single-flow-display {
-      padding: 12px;
+      padding: 8px;
     }
 
     .single-flow-select {
       width: 100%;
-      padding: 10px;
+      padding: 8px;
       border: 1px solid #e8e6f0;
-      border-radius: 6px;
-      font-size: 12px;
+      border-radius: 5px;
+      font-size: 11px;
       background: white;
       color: #0e1a36;
       cursor: pointer;
@@ -407,27 +407,27 @@
 
     .export-section {
       background: #3a81f5;
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 6px;
+      padding: 8px;
       box-shadow: 0 2px 6px rgba(58,129,245,0.3);
     }
 
     .export-btn {
       width: 100%;
-      padding: 14px;
+      padding: 10px;
       background: white;
       border: none;
-      border-radius: 6px;
-      font-size: 14px;
+      border-radius: 5px;
+      font-size: 12px;
       font-weight: 600;
       color: #3a81f5;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: all 0.2s;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .export-btn:hover {
@@ -441,8 +441,8 @@
     .export-btn.secondary {
       background: rgba(255,255,255,0.2);
       color: white;
-      padding: 10px;
-      font-size: 12px;
+      padding: 8px;
+      font-size: 11px;
     }
 
     .export-btn.secondary:hover {
