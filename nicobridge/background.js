@@ -200,7 +200,7 @@ chrome.webRequest.onCompleted.addListener(
       'https://app.manychat.com/fb/*/subscribers/availableFields*',
       'https://app.manychat.com/fb/*/tags/list*'
     ],
-    types: ['xmlhttprequest', 'fetch', 'other']
+    types: ['xmlhttprequest', 'other']
   }
 );
 

@@ -33,8 +33,8 @@
     try {
       const requestUrl = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
       
-      if (requestUrl.includes('botconversa') || requestUrl.includes('chatpro')) {
-        console.log('[NicoBridge] Fetch detected:', requestUrl);
+      if (requestUrl) {
+        console.log('[NicoBridge] Fetch detected:', requestUrl.substring(0, 120));
       }
       
       if (shouldIntercept(requestUrl)) {
