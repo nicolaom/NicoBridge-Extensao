@@ -79,11 +79,18 @@
       if (!event.data || event.data.type !== MESSAGE_TYPE) return;
 
       try {
+        console.log('[NicoBridge] Forwarding capture to background:', event.data.requestUrl);
         chrome.runtime.sendMessage({
           type: MESSAGE_TYPE,
           pageUrl: window.location.href,
           requestUrl: event.data.requestUrl,
           payload: event.data.payload
+        }, (resp) => {
+          if (chrome.runtime.lastError) {
+            console.error('[NicoBridge] sendMessage error:', chrome.runtime.lastError);
+          } else {
+            console.log('[NicoBridge] Background response:', resp);
+          }
         });
       } catch (error) {
         console.error('[NicoBridge] Error forwarding message:', error);

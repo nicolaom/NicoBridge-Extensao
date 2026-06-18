@@ -34,10 +34,13 @@
       const requestUrl = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
       
       if (shouldIntercept(requestUrl)) {
+        console.log('[NicoBridge] Intercepted fetch:', requestUrl);
         const clonedResponse = response.clone();
         clonedResponse.json().then(payload => {
+          console.log('[NicoBridge] Parsed payload, sending capture');
           sendCapture(requestUrl, payload);
-        }).catch(() => {
+        }).catch((err) => {
+          console.warn('[NicoBridge] Failed to parse JSON:', err);
         });
       }
     } catch (error) {
