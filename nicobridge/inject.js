@@ -74,5 +74,5 @@
     return originalXHRSend.apply(this, args);
   };
 
-  console.log('[NicoBridge] Inject script loaded (v3 - ManyChat + BotConversa)');
+  console.log('[NicoBridge] Inject script loaded (v4 - ManyChat + BotConversa + ChatPro)');
 })();

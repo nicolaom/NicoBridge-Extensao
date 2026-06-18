@@ -9,7 +9,9 @@
   "host_permissions": [
     "https://app.manychat.com/*",
     "https://app.botconversa.com.br/*",
-    "https://backend.botconversa.com.br/*"
+    "https://backend.botconversa.com.br/*",
+    "https://app.chatpro.digital/*",
+    "https://backend.chatpro.digital/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -24,6 +26,12 @@
     },
     {
       "matches": ["https://app.botconversa.com.br/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://app.chatpro.digital/*"],
       "js": ["content.js"],
       "run_at": "document_start",
       "all_frames": true
@@ -53,7 +61,11 @@
   "web_accessible_resources": [
     {
       "resources": ["inject.js"],
-      "matches": ["https://app.manychat.com/*", "https://app.botconversa.com.br/*"]
+      "matches": [
+        "https://app.manychat.com/*",
+        "https://app.botconversa.com.br/*",
+        "https://app.chatpro.digital/*"
+      ]
     }
   ]
 }

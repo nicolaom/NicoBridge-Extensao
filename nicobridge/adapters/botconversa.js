@@ -1,12 +1,22 @@
+const BOTCONVERSA_APP_HOSTS = [
+  'app.botconversa.com.br',
+  'app.chatpro.digital'
+];
+
+const BOTCONVERSA_BACKEND_HOSTS = [
+  'backend.botconversa.com.br',
+  'backend.chatpro.digital'
+];
+
 const BotConversaAdapter = {
   id: 'botconversa',
   name: 'BotConversa',
-  matches: ['app.botconversa.com.br', 'backend.botconversa.com.br'],
+  matches: [...BOTCONVERSA_APP_HOSTS, ...BOTCONVERSA_BACKEND_HOSTS],
 
   isFlowPage(pageUrl) {
     try {
       const url = new URL(pageUrl);
-      return url.hostname === 'app.botconversa.com.br';
+      return BOTCONVERSA_APP_HOSTS.includes(url.hostname);
     } catch {
       return false;
     }
@@ -15,7 +25,7 @@ const BotConversaAdapter = {
   isTargetRequest(requestUrl, method, headers) {
     try {
       const url = new URL(requestUrl);
-      return url.hostname === 'backend.botconversa.com.br' && 
+      return BOTCONVERSA_BACKEND_HOSTS.includes(url.hostname) &&
              url.pathname.startsWith('/api/v1/blocks/flow/');
     } catch {
       return false;
@@ -75,10 +85,15 @@ const BotConversaAdapter = {
     const flowId = this.extractFlowId(requestUrl);
     const flowName = payload?.flow_name || payload?.name || 'Untitled';
 
+    let host = 'backend.botconversa.com.br';
+    try {
+      host = new URL(requestUrl).hostname;
+    } catch {}
+
     return {
       platform: this.id,
       kind: 'botconversa.flow',
-      host: 'backend.botconversa.com.br',
+      host,
       workspaceId,
       flowId: flowId || 'unknown',
       flowName,
