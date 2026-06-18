@@ -97,7 +97,7 @@ async function handleCapture(message, sender) {
       return;
     }
 
-    if (!adapter.isTargetRequest(requestUrl, 'GET', {})) {
+    if (!adapter.isTargetRequest(requestUrl, 'GET', {}, pageUrl)) {
       return;
     }
 

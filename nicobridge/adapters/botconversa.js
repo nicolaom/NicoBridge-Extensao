@@ -22,11 +22,24 @@ const BotConversaAdapter = {
     }
   },
 
-  isTargetRequest(requestUrl, method, headers) {
+  isTargetRequest(requestUrl, method, headers, pageUrl) {
     try {
       const url = new URL(requestUrl);
-      return BOTCONVERSA_BACKEND_HOSTS.includes(url.hostname) &&
-             url.pathname.startsWith('/api/v1/blocks/flow/');
+      const isKnownBackend = BOTCONVERSA_BACKEND_HOSTS.includes(url.hostname);
+      const isFlowPath = url.pathname.startsWith('/api/v1/blocks/flow/');
+
+      if (isKnownBackend) return isFlowPath;
+
+      // Whitelabels: aceita qualquer backend se a página for de um host conhecido
+      if (pageUrl) {
+        try {
+          const pageHostname = new URL(pageUrl).hostname;
+          const isWhitelabelPage = BOTCONVERSA_APP_HOSTS.includes(pageHostname);
+          if (isWhitelabelPage && isFlowPath) return true;
+        } catch {}
+      }
+
+      return false;
     } catch {
       return false;
     }
