@@ -15,18 +15,6 @@
            hostname.includes('chatpro.digital');
   }
 
-  function injectScript() {
-    try {
-      const script = document.createElement('script');
-      script.src = chrome.runtime.getURL('inject.js');
-      script.onload = function() {
-        this.remove();
-      };
-      (document.head || document.documentElement).appendChild(script);
-    } catch (error) {
-      console.error('[NicoBridge] Error injecting script:', error);
-    }
-  }
 
   if (isNicoBridgePage()) {
     async function getSettings() {
@@ -102,7 +90,6 @@
       }
     });
 
-    injectScript();
     console.log('[NicoBridge] Content script loaded (platform mode)');
   }
 

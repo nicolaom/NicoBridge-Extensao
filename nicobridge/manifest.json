@@ -19,6 +19,17 @@
   },
   "content_scripts": [
     {
+      "matches": [
+        "https://app.manychat.com/*",
+        "https://app.botconversa.com.br/*",
+        "https://app.chatpro.digital/*"
+      ],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
       "matches": ["https://app.manychat.com/*"],
       "js": ["content.js"],
       "run_at": "document_start",
@@ -57,15 +68,5 @@
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["inject.js"],
-      "matches": [
-        "https://app.manychat.com/*",
-        "https://app.botconversa.com.br/*",
-        "https://app.chatpro.digital/*"
-      ]
-    }
-  ]
+  }
 }
