@@ -1,0 +1,27 @@
+flows:1 
+ GET https://app.chatpro.digital/162838/flows 404 (Not Found)
+content.js:2 Usetiful plugin: script element #usetifulPluginScript does not exist in dom.
+inject.js:77 [NicoBridge] Inject script loaded (v4 - ManyChat + BotConversa + ChatPro)
+content.js:93 [NicoBridge] Content script loaded (platform mode)
+flows:25 
+ GET https://tools.luckyorange.com/core/lo.js?site-id=f50fb3c8 net::ERR_BLOCKED_BY_ADBLOCKER
+flows:53 
+ GET https://static.cloudflareinsights.com/beacon.min.js/v833ccba… net::ERR_BLOCKED_BY_ADBLOCKER
+flows:50 
+ GET https://a.omappapi.com/app/js/api.min.js net::ERR_BLOCKED_BY_ADBLOCKER
+ui-kit-Ct_GZ9-R.js:35 ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+ui-kit-Ct_GZ9-R.js:35 ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+frame-modern.994d5455.js:1 [Intercom] The App ID in your code snippet has not been set. Set it to your App ID found in settings to complete installation: https://app.intercom.com/a/apps/_/settings/web
+data.pendo.io/data/p…9AQesmry-cVuK9qUg:1 
+ GET https://data.pendo.io/data/ptm.gif/ca9d7b2c-890f-412b-9ab9-9f4a2986aca6?v=2…MimBd6P9mEDiwSm7du17DuJ2A3Y3IAJ3ztzOeYJoNDKCSObYG6eJMadfG9AQesmry-cVuK9qUg net::ERR_BLOCKED_BY_ADBLOCKER
+index-3Ibdt1ha.js:74 WebSocket connection to 'wss://test-node.botconversa.com.br/socket.io/?bot=151920&jwt=eyJhbGciOiJIUz…connection_id=15&instance_id=i-0ecb33c8e84388da1&EIO=4&transport=websocket' failed: WebSocket is closed before the connection is established.
+data.pendo.io/data/p…mry-cVuK9qUg&rt=1:1 
+ GET https://data.pendo.io/data/ptm.gif/ca9d7b2c-890f-412b-9ab9-9f4a2986aca6?v=2…6P9mEDiwSm7du17DuJ2A3Y3IAJ3ztzOeYJoNDKCSObYG6eJMadfG9AQesmry-cVuK9qUg&rt=1 net::ERR_BLOCKED_BY_ADBLOCKER
+data.pendo.io/data/p…mry-cVuK9qUg&rt=2:1 
+ GET https://data.pendo.io/data/ptm.gif/ca9d7b2c-890f-412b-9ab9-9f4a2986aca6?v=2…6P9mEDiwSm7du17DuJ2A3Y3IAJ3ztzOeYJoNDKCSObYG6eJMadfG9AQesmry-cVuK9qUg&rt=2 net::ERR_BLOCKED_BY_ADBLOCKER
+data.pendo.io/data/p…mry-cVuK9qUg&rt=3:1 
+ GET https://data.pendo.io/data/ptm.gif/ca9d7b2c-890f-412b-9ab9-9f4a2986aca6?v=2…6P9mEDiwSm7du17DuJ2A3Y3IAJ3ztzOeYJoNDKCSObYG6eJMadfG9AQesmry-cVuK9qUg&rt=3 net::ERR_BLOCKED_BY_ADBLOCKER
+data.pendo.io/data/p…mry-cVuK9qUg&rt=4:1 
+ GET https://data.pendo.io/data/ptm.gif/ca9d7b2c-890f-412b-9ab9-9f4a2986aca6?v=2…6P9mEDiwSm7du17DuJ2A3Y3IAJ3ztzOeYJoNDKCSObYG6eJMadfG9AQesmry-cVuK9qUg&rt=4 net::ERR_BLOCKED_BY_ADBLOCKER
+﻿
+
