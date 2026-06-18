@@ -33,6 +33,10 @@
     try {
       const requestUrl = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
       
+      if (requestUrl.includes('botconversa') || requestUrl.includes('chatpro')) {
+        console.log('[NicoBridge] Fetch detected:', requestUrl);
+      }
+      
       if (shouldIntercept(requestUrl)) {
         console.log('[NicoBridge] Intercepted fetch:', requestUrl);
         const clonedResponse = response.clone();
@@ -60,7 +64,11 @@
   };
 
   XMLHttpRequest.prototype.send = function(...args) {
+    if (this._nbUrl && (this._nbUrl.includes('botconversa') || this._nbUrl.includes('chatpro'))) {
+      console.log('[NicoBridge] XHR detected:', this._nbUrl);
+    }
     if (this._nbUrl && shouldIntercept(this._nbUrl)) {
+      console.log('[NicoBridge] Intercepted XHR:', this._nbUrl);
       this.addEventListener('load', function() {
         try {
           if (this.responseType === '' || this.responseType === 'text') {
