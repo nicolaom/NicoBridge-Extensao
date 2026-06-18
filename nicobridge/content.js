@@ -10,7 +10,9 @@
 
   function isPlatformPage() {
     const hostname = window.location.hostname;
-    return hostname.includes('manychat.com') || hostname.includes('botconversa.com.br');
+    return hostname.includes('manychat.com') ||
+           hostname.includes('botconversa.com.br') ||
+           hostname.includes('chatpro.digital');
   }
 
   function injectScript() {
