@@ -4,7 +4,9 @@
   "version": "1.3.0",
   "description": "Capture and export workflow JSON from ManyChat, BotConversa and other platforms",
   "permissions": [
-    "storage"
+    "storage",
+    "webRequest",
+    "scripting"
   ],
   "host_permissions": [
     "https://app.manychat.com/*",

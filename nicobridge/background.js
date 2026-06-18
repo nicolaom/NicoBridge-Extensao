@@ -149,6 +149,61 @@ async function handleCapture(message, sender) {
   }
 }
 
+const recentlyFetched = new Set();
+
+chrome.webRequest.onCompleted.addListener(
+  (details) => {
+    if (details.tabId < 0) return;
+    if (details.statusCode < 200 || details.statusCode >= 300) return;
+
+    const url = details.url;
+    if (recentlyFetched.has(url)) return;
+    recentlyFetched.add(url);
+    setTimeout(() => recentlyFetched.delete(url), 5000);
+
+    console.log('[NicoBridge] webRequest detected flow URL:', url);
+
+    chrome.scripting.executeScript({
+      target: { tabId: details.tabId },
+      func: async (flowUrl) => {
+        try {
+          const response = await fetch(flowUrl, { credentials: 'include' });
+          if (!response.ok) return null;
+          return await response.json();
+        } catch (e) {
+          return null;
+        }
+      },
+      args: [url]
+    }).then((results) => {
+      const payload = results?.[0]?.result;
+      if (!payload) {
+        console.warn('[NicoBridge] webRequest re-fetch returned null for:', url);
+        return;
+      }
+
+      const pageUrl = details.initiator
+        ? details.initiator
+        : `https://app.chatpro.digital/`;
+
+      handleCapture({ pageUrl, requestUrl: url, payload }, { tab: { id: details.tabId } })
+        .then(() => console.log('[NicoBridge] webRequest capture saved'))
+        .catch(err => console.error('[NicoBridge] webRequest capture error:', err));
+    }).catch(err => {
+      console.error('[NicoBridge] executeScript error:', err);
+    });
+  },
+  {
+    urls: [
+      'https://backend.botconversa.com.br/api/v1/blocks/flow/*',
+      'https://app.manychat.com/fb/*/flow/getFlowData*',
+      'https://app.manychat.com/fb/*/subscribers/availableFields*',
+      'https://app.manychat.com/fb/*/tags/list*'
+    ],
+    types: ['xmlhttprequest', 'fetch', 'other']
+  }
+);
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log('[NicoBridge] Extension installed');
 });
